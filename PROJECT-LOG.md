@@ -247,5 +247,18 @@ Stage 2 real-model smoke (setup gate 4 for P2): the 3B base on the first 5 dev i
   - 0/5 completions are byte-identical; the Desktop run had 1/5. That fits batch-dependent greedy drift, and it changes no outcome.
 - The server was stopped: the GPU is back to 1.17 GB, and no pipeline containers remain.
 
+**Held-out decision (Kalif, 2026-11-22): held-out stays on the frozen harness.**
+- Every held-out number, including the GRPO run 1 vs run 2 comparison, comes from `p1_rl/eval_harness.py` (FROZEN.json).
+- The pipeline runs dev episodes, training rollouts and the P2 scale run. It never touches held-out; `p1_episodes.load_items` refuses any split other than dev.
+- This keeps CLAUDE.md's held-out rule as written. The handoff's "final comparison read from the ledger" becomes: the comparison comes from the harness, and the pipeline's ledger carries the dev and scale-run evidence.
+
+## 2026-11-22 — P1 Stage 3, GRPO run 1 (setup)
+
+Decisions (Opus):
+- **Start point:** the 3B SFT adapter `checkpoints/sft_3b` (`5ddd2634…`). GRPO keeps training that same LoRA adapter on the bf16 base, rather than merging it and adding a second adapter. That way the result is again base + one adapter, and it is scored by the harness exactly the way the SFT checkpoint was. Run 2 restarts from the same untouched `checkpoints/sft_3b`.
+- **Settings from the brief:** reward v1 (`reward.py`, `make_grpo_reward("v1")`), groups of 8, temperature 0.9, LoRA, vLLM colocate.
+- **Data:** the 1,800 train-split items only; `truth` and `split` go to the reward as dataset columns. Dev is used to monitor saved checkpoints with the frozen harness. Held-out is scored once, at the end of the run.
+- **Rollout log:** every rollout is written to `rollouts.jsonl` (step, item, completion, reward, grade fields), so Stage 4 can read what the policy actually did in training, separately from the held-out traces.
+
 Not done (resume here):
 - Then P1 Stage 3 (the GRPO run 1 scaffold, Sonnet; reward v1 already exists), after the held-out decision above.
