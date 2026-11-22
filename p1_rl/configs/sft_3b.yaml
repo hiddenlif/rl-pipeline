@@ -1,0 +1,24 @@
+# Stage 2 SFT, 3B. bf16 LoRA on purpose: GRPO runs the 3B in bf16, so the SFT start
+# is trained against the bf16 base. Paths are relative to the repo root.
+name: sft_3b
+base_model: Qwen/Qwen2.5-3B-Instruct
+quantization: none          # nf4 | none
+demonstrations: p1_rl/demonstrations.jsonl
+manifest: p1_rl/splits/manifest.json
+output_dir: checkpoints/sft_3b
+seed: 20261122
+epochs: 3
+learning_rate: 2.0e-4
+lr_scheduler: cosine
+warmup_ratio: 0.03          # passed as TrainingArguments.warmup_steps (float = ratio)
+per_device_batch_size: 1
+grad_accum: 16
+optim: adamw_torch
+weight_decay: 0.0
+max_length: 2048            # measured max is below this; the script raises on any overflow
+logging_steps: 5
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]

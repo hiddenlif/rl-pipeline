@@ -103,7 +103,17 @@ Reading:
   - In 1 (`p1-dev-000007`) it named Rev 16 correctly but read the CD3+ purity limit from Rev 15 (≥ 76.0 instead of Rev 16's ≥ 72.0). I checked this against the item text, and the truth is correct.
   - **The baselines stand as the model's results.** A failure type to watch in Stage 4 inspection: right revision named, but limits read from the other document.
 
+Stage 0–1 committed as `ac32ac8` on `main` (runs/ and checkpoints/ stay local and gitignored).
+
+## 2026-11-22 — P1 Stage 2, SFT
+
+Decisions:
+- **SFT both sizes (Kalif, 2026-11-22).** The brief has QLoRA SFT on the 7B. GRPO runs at 3B and starts from a 3B SFT checkpoint, so the 3B gets SFT too.
+- **The 3B uses bf16 LoRA, not QLoRA.** GRPO runs the 3B in bf16 under vLLM, so its SFT adapter is trained against the bf16 base it will be applied to. The 7B uses QLoRA (NF4, double quant, bf16 compute) per the brief, and is evaluated with `--quantization bitsandbytes`, the same NF4 base it was trained against.
+- **LoRA settings, both sizes:** r=16, alpha=32, dropout 0.05, all attention and MLP projections, no `modules_to_save`, so vLLM can load the adapter.
+- **Training:** 3 epochs over the 620 demonstrations, lr 2e-4 cosine, warmup 0.03, effective batch 16, seed 20261122, loss on the assistant completion only.
+- **Hugging Face TRL skills:** none is installed on this PC. Proceeding with the TRL 1.18.2 API directly, checked against the installed source.
+- **Scaffold:** `train_sft.py`, `configs/sft_{3b,7b}.yaml`, `tests/test_train_sft.py` delegated to a Sonnet subagent; Opus reviews before any full run.
+
 Not done (resume here):
-- Stage 2 SFT. The brief specifies QLoRA SFT on 7B, but GRPO runs at 3B and must start from an SFT checkpoint, so a 3B SFT is needed too. Kalif to confirm.
-- Before Stage 2, look for Hugging Face's TRL training skills, since the handoff flags TRL config as the likeliest time sink.
-- Nothing is committed to git yet.
+- Stage 2: review the SFT scaffold, smoke both sizes, full runs in tmux, then dev and held-out evaluation of each adapter.
