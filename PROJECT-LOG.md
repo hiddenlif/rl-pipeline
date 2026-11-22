@@ -115,5 +115,61 @@ Decisions:
 - **Hugging Face TRL skills:** none is installed on this PC. Proceeding with the TRL 1.18.2 API directly, checked against the installed source.
 - **Scaffold:** `train_sft.py`, `configs/sft_{3b,7b}.yaml`, `tests/test_train_sft.py` delegated to a Sonnet subagent; Opus reviews before any full run.
 
+Training (`p1_rl/run_stage2_sft.sh` in tmux, both from clean commit `438bc1e`; manifests at `checkpoints/sft_*/train_manifest.json`):
+
+| | 3B bf16 LoRA (`checkpoints/sft_3b`) | 7B QLoRA NF4 (`checkpoints/sft_7b`) |
+|---|---|---|
+| steps / runtime | 117 / 29.4 min | 117 / 65.6 min |
+| mean train loss over the run | 0.067 | 0.049 |
+| peak GPU memory allocated | 6.80 GiB | 8.82 GiB |
+| adapter sha256 | `5ddd2634…b529f` | `07572fdb…334cb` |
+
+Loss is on completion tokens only: 112,634 of 757,639 tokens (14.9%). The longest example is 1,410 tokens against max_length 2,048, and nothing is truncated.
+
+Dev results (frozen harness 1.1.0, grader 1.0.0, 200 items, 200 greedy + 800 sampled attempts each, nothing excluded):
+
+| metric | 3B base → SFT (`runs/dev_3b_sft`) | 7B base NF4 → SFT (`runs/dev_7b_sft_nf4`) |
+|---|---|---|
+| greedy pass | 24 → 52 /200 (12.0% → 26.0%) | 15 → 114 /200 (7.5% → 57.0%) |
+| paired flips to pass / to fail | 42 / 14 | 101 / 2 |
+| net, 95% paired bootstrap CI | +14.0 points [+7.0, +21.0], McNemar p = 0.0002 | +49.5 points [+42.0, +56.5], McNemar p < 1e-6 |
+| flag precision | 50.0% → 69.5% | 47.2% → 86.5% |
+| flag recall (SFT) | 69.1% | 82.3% |
+| flags per record (true 1.75) | 1.74 | 1.67 |
+| revision accuracy (SFT) | 82.0% | 99.0% |
+| pass^4 | 1.0% → 16.5% | 1.5% → 50.0% |
+| parse failures (SFT) | 0/1000 | 0/1000 |
+
+Comparison reports: `runs/dev_3b_sft/compare_vs_dev_3b_base.md` and `runs/dev_7b_sft_nf4/compare_vs_dev_7b_base_nf4.md`.
+
+Reading:
+- SFT taught the answer format (0 parse failures) and the flagging rate: both sizes now raise about the true number of flags.
+- The 3B is weak on date_trap: the revision is right on 10/40 and pass is 3/40. I read 2 failures against the item text. In `p1-dev-000001` the model says CT15-C "is not under its early adoption line" when the line lists CT15-C. In `p1-dev-000006` it calls 2019-08-17 "before" 2019-08-14. The truth is right in both, so these are model faults. This is the judgment gap GRPO is meant to work on.
+- The 3B also loses 14 of the 24 items the base passed, so the regression list in the compare report is worth checking in Stage 4.
+- The 7B passes 80% of date_trap and is weakest on pending_old (35%) and by_date_old (46%). There, the revision is right and the misses are in flagging.
+
+Held-out results (`p1_rl/run_stage2_heldout.sh`; frozen harness 1.1.0, grader 1.0.0, 300 items, 300 greedy + 1,200 sampled attempts each, nothing excluded):
+
+| metric | 3B base → SFT (`runs/heldout_3b_sft`) | 7B base NF4 → SFT (`runs/heldout_7b_sft_nf4`) |
+|---|---|---|
+| greedy pass | 36 → 71 /300 (12.0% → 23.7%) | 19 → 145 /300 (6.3% → 48.3%) |
+| paired flips to pass / to fail | 59 / 24 | 132 / 6 |
+| net, 95% paired bootstrap CI | +11.67 points [+5.67, +17.33], McNemar p = 0.00016 | +42.00 points [+36.00, +48.00], McNemar p < 1e-6 |
+| flag precision | 52.1% → 62.7% | 47.6% → 80.1% |
+| flag recall (SFT) | 66.5% | 80.4% |
+| flags per record (true 1.75) | 1.86 | 1.76 |
+| revision accuracy (SFT) | 87.0% (date_trap 33/60) | 99.0% |
+| pass^4 | 1.3% → 15.0% | 2.0% → 41.7% |
+| parse failures (SFT) | 0/1500 | 0/1500 |
+
+Comparison reports: `runs/heldout_3b_sft/compare_vs_heldout_3b_base.md` and `runs/heldout_7b_sft_nf4/compare_vs_heldout_7b_base_nf4.md`.
+
+Reading:
+- Held-out agrees with dev on direction and size. Nothing was tuned on either result; the training settings were fixed before either eval ran.
+- **The 3B SFT checkpoint (`checkpoints/sft_3b`, adapter `5ddd2634…`) is the GRPO starting point. Its held-out numbers are the reference for GRPO runs 1 and 2:** 23.7% greedy pass, 62.7% precision, 15.0% pass^4.
+- The 3B SFT fails 24 of the 36 held-out items the base passed. That churn is large, and it means the 3B SFT is noisy per item, not a clean superset of the base.
+- The remaining 3B judgment gap is date_trap revision choice (33/60). Flagging precision is the other gap: 62.7%, with 1.86 flags per record against 1.75 true. Reward v1 charges nothing for false flags, so run 1 is expected to push that rate up.
+
 Not done (resume here):
-- Stage 2: review the SFT scaffold, smoke both sizes, full runs in tmux, then dev and held-out evaluation of each adapter.
+- Stage 2 is done. The log update and `run_stage2_heldout.sh` are not committed yet (`run_stage2_sft.sh` went in with `438bc1e`).
+- Next, in handoff order: P2 Stages 1–3 (the ledger, Opus, test-first; the worker and pool, Sonnet), then P1 Stage 3 (the GRPO run 1 scaffold, Sonnet; reward v1 already exists).
