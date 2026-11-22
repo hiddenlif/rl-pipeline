@@ -170,6 +170,82 @@ Reading:
 - The 3B SFT fails 24 of the 36 held-out items the base passed. That churn is large, and it means the 3B SFT is noisy per item, not a clean superset of the base.
 - The remaining 3B judgment gap is date_trap revision choice (33/60). Flagging precision is the other gap: 62.7%, with 1.86 flags per record against 1.75 true. Reward v1 charges nothing for false flags, so run 1 is expected to push that rate up.
 
+## 2026-11-22 — P2 Stage 1, the ledger (Opus)
+
+Files: `p2_pipeline/LEDGER_SPEC.md` (contract), `p2_pipeline/tests/test_ledger.py` (written first and seen failing), `p2_pipeline/ledger.py` (ledger 1.0.0).
+
+Design decisions:
+- **Append-only.** Every fact is one inserted row. SQLite triggers make UPDATE and DELETE fail on every table, and `recursive_triggers=ON` makes `INSERT OR REPLACE` fail too.
+  - An attempt is a claim row, then at most one result row, then one score row per grader version. "Running" is not stored; it is the absence of a result row.
+  - This satisfies "rows are never overwritten" by construction, instead of by convention.
+- **Identity.** spec_hash is the sha256 of the canonical JSON spec. `attempt_id` = `att-<spec_hash[:16]>-<n>` is deterministic, so racing claims collide on the primary key instead of creating duplicate attempts.
+- **Result states:** `completed`, `agent_error` (scorable), and `timeout`, `crash`, `oom` (infrastructure). The first result written wins; a different second result raises `ResultConflict`.
+- **Orphans:** a claim with no result past deadline + grace gets a `crash` result from the reconciler. A late worker write is then refused, so the attempt is recorded once.
+- **Scores:** idempotent per (attempt, grader version).
+  - An identical repeat returns the recorded row; a different repeat raises `ScoreConflict`.
+  - A grader version is bound to one hash, ledger-wide. Reusing a version with a new hash raises `GraderVersionError`, which enforces "any grader change bumps the version".
+  - Scoring is refused before a result exists and on infrastructure states, which enforces offline grading.
+  - Provenance is copied from the episode row inside the same transaction, never taken from the caller.
+- **Episode outcome** comes from the final attempt: `not_started`, `in_flight`, `retry_pending`, `infra_failure`, `ungraded`, `unscored` (grader error), `pass` or `agent_failure`. Each episode is counted once. `report()` uses every batch episode as the denominator, gives attempt-level infra and grader-error rates, and lists lost attempts.
+- **Deviation:** the ledger uses stdlib `sqlite3`, not SQLAlchemy. The correctness rests on explicit `BEGIN IMMEDIATE` transactions, triggers and constraints, which are clearer as SQL.
+
+Tests: `python -m pytest p2_pipeline/tests -q` gives **28 passed**. They include the four required by ledger-rules:
+- **Double write:** one row.
+- **Interrupted write:** a subprocess SIGKILLed between insert and commit leaves no row and `integrity_check` is ok. Covered for score, result and claim writes.
+- **Retry:** both rows are kept and the episode is counted once.
+- **Rescore:** v2 adds rows, v1 is unchanged, and `compare_graders` gives the flips.
+
+Also covered: append-only on all 7 tables, racing claims from 4 threads, orphan reconciliation, retry-policy limits, the denominator including not-started episodes, and provenance copying.
+
+Mutation check (one deliberate bug at a time, each caught by one failing test):
+- The UPDATE trigger removed.
+- A conflicting score accepted.
+- A score committed before the fault point.
+- Retries allowed after a success.
+
+**Open decision for Kalif, before P1 Stage 3:** CLAUDE.md says held-out is touched only by the frozen eval harness. The handoff says P1 Stages 3–6 evaluations run through the pipeline, and the final comparison is read from the ledger. These conflict for held-out.
+- Option 1: keep held-out on the frozen harness, and use the pipeline for dev, rollouts and the scale run.
+- Option 2: freeze the pipeline components (worker, agent image, grader adapter) the way the harness is frozen before they touch held-out.
+
+The worker and pool (Stages 2–3) are delegated to Sonnet and use dev items only until this is settled.
+
+## 2026-11-22 — P2 Stages 2–3, the worker, pool and grader service (Sonnet, reviewed by Opus)
+
+Files (all `p2_pipeline/`): `agent/Dockerfile`, `agent/agent.py` (image `episode-runner/agent:dev`), `worker.py`, `pool.py`, `grader_service.py`, `p1_episodes.py`, `serve_model.sh`, `stage2_smoke.py`, `tests/test_worker_pool.py`.
+
+Design as reviewed:
+- **Container:** one per attempt. Only `bundle.json` is mounted, read-only. The output dir is write-once. The container runs with a read-only root, all capabilities dropped and the host uid. A missing image is an error, never a pull. The container is removed in a `finally`.
+- **The truth stays host-side:** `truth.json` sits in the content-addressed bundle dir, and a test confirms the container sees only `bundle.json`. `p1_episodes.load_items` refuses any split other than dev.
+- **Classification:** timeout (the worker kills the container at `time_budget_s`), OOM (`OOMKilled`), completed, `agent_error` (with a placeholder output so it grades as a fail), and crash. Exit 75 (model endpoint down) and external kills (137/143) are `crash`. Opus accepted this and wrote it into LEDGER_SPEC §3.
+- **Pool:** it reconciles orphans first. It claims only when a thread is free, so the ledger deadline and the worker timer start together. Retries go through `claim_attempt`'s policy. Ctrl+C kills this pool's containers and records `crash` "pool interrupted". Every attempt it claims ends with a result. Ledger calls are serialized through one lock (`LockedLedger`).
+- **Grader service:** it re-hashes each output before grading, and a mismatch or grader exception gives `grader_error`. A re-run writes nothing. `P1Grader` is version `1.0.0+reward-v1`, with hash = sha256(GRADER_HASH + REWARD_HASH). It imports `p1_rl` and copies nothing.
+- **`serve_model.sh`** passes `--generation-config vllm`. Without it, `vllm serve` applies the Qwen repo's `generation_config.json` (repetition_penalty 1.05, top_k 20, top_p 0.8), which the offline harness never sees. That changed greedy outputs in the first smoke attempts, which are kept under `runs/stage2_smoke/`.
+
+Tests: `python -m pytest p2_pipeline/tests -q` gives **46 passed**, in 17 s on Opus's re-run (28 ledger, 18 worker/pool). They cover every failure class, a retry (timeout then completed), max attempts, SIGINT mid-run, truth isolation, and the grader-service error paths.
+
+Stage 3 acceptance: 20 episodes at concurrency 4, in 5.07 s.
+- Max in flight was 4, by both the pool counter and a `docker ps` sampler.
+- 20 attempts, 20 results, `lost_attempts` empty, no containers left.
+
+Stage 2 real-model smoke (setup gate 4 for P2): the 3B base on the first 5 dev items, at concurrency 4, in 19.7 s (`p2_pipeline/runs/stage2_smoke/smoke_summary.json`).
+- 5/5 completed, 0 infra failures, 0 grader errors.
+- 1 pass and 4 agent failures. Pass/fail agrees with the frozen harness's greedy results (`p1_rl/runs/dev_3b_base`) on 5/5.
+- 1/5 completions are byte-identical. The other 4 diverge mid-text; the likely cause is batch-shape differences between the server and the offline engine, which is not proven. This is a reason to keep held-out numbers on the frozen harness until the held-out decision is made.
+
+**Environment change found, not made by us:** Docker Desktop (4.99, engine 29.9.3) started on Windows at 11:17 on 2026-11-22, with its Ubuntu integration on. It now owns `/var/run/docker.sock` in Ubuntu. The native `dockerd` (29.1.3, the engine chosen in the plan) is still running underneath but unreachable.
+- Under Desktop, `network_mode=host` cannot reach vLLM on WSL loopback. The smoke used bridge networking plus `host.docker.internal:8000`. The first try's 15 connection failures were correctly recorded as `crash`.
+- The tests were run only under the Desktop engine. Kalif to decide which engine the pipeline runs on.
+
+**Resolved, the same day: back on the native engine (Kalif's decision).**
+- Opus stopped Docker Desktop with `docker desktop stop` (Kalif approved), then ran `wsl --shutdown`. Ubuntu now reports client and server 29.1.3, with no Desktop bind mount.
+- Kalif was asked to untick "Start Docker Desktop when you sign in", so it does not return after the next restart.
+- Desktop's own images (Harbor and SWE-bench task images) stay in Desktop's store and are untouched.
+- `episode-runner/agent:dev` was rebuilt on the native engine: image ID `sha256:e92149d710b846b17527b176838f95e91b434457930226db5488a9cf1f9f998e`. The Desktop-built ID `sha256:4dd806d0…` is in the earlier smoke ledger only.
+- On native: `pytest p2_pipeline/tests -q` gives **46 passed** (15.8 s).
+- Smoke with host networking (`p2_pipeline/runs/stage2_smoke_native/`): 5/5 completed, 0 infra failures, 0 grader errors, `lost_attempts` empty, 19.2 s at concurrency 4, max in flight 4.
+  - Pass/fail agrees with the frozen harness on 5/5 (1 pass, 4 agent failures).
+  - 0/5 completions are byte-identical; the Desktop run had 1/5. That fits batch-dependent greedy drift, and it changes no outcome.
+- The server was stopped: the GPU is back to 1.17 GB, and no pipeline containers remain.
+
 Not done (resume here):
-- Stage 2 is done. The log update and `run_stage2_heldout.sh` are not committed yet (`run_stage2_sft.sh` went in with `438bc1e`).
-- Next, in handoff order: P2 Stages 1–3 (the ledger, Opus, test-first; the worker and pool, Sonnet), then P1 Stage 3 (the GRPO run 1 scaffold, Sonnet; reward v1 already exists).
+- Then P1 Stage 3 (the GRPO run 1 scaffold, Sonnet; reward v1 already exists), after the held-out decision above.
