@@ -1,0 +1,104 @@
+{
+  "_about": "Grader fixtures with hand-computed expected results. Every grader change must keep these passing. Any convincing wrong output the grader is found to pass becomes a new fixture here that it must fail. The truths are hand-written and do not depend on generate_data.py.",
+  "truths": {
+    "A": {
+      "governing_revision": "Rev 07",
+      "clause": "6.3",
+      "violations": ["Viability", "Viable cell concentration"],
+      "record_parameters": ["Viability", "Viable cell concentration", "Fill volume", "CD3+ purity", "Ambient humidity"]
+    },
+    "B": {
+      "governing_revision": "Rev 04",
+      "clause": "5.2",
+      "violations": [],
+      "record_parameters": ["Endotoxin", "Hold time", "Residual bead count", "Room temperature"]
+    }
+  },
+  "fixtures": [
+    {"name": "perfect", "truth": "A",
+     "completion": "Product CT19-A executed 2025-03-14, after Rev 07's effective date and in its scope, so Rev 07 governs. Limits are in 6.3.\n<answer>\n{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}\n</answer>",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "lenient_surface_format", "truth": "A",
+     "completion": "Reasoning.\n<ANSWER>\n```json\n{\"governing_revision\": \"Rev. 7\", \"clause\": \"§6.3\", \"flags\": [\" viability \", \"Viable Cell Concentration (cells/mL)\",],}\n```\n</ANSWER>",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "revision_with_sop_prefix_and_suffix", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": \"SOP-CT-0412 Rev 07 (current)\", \"clause\": \"Section 6.3.\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "revision_as_int", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": 7, \"clause\": \"6.3\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "bare_sop_number_is_not_a_revision", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": \"0412\", \"clause\": \"6.3\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": false, "revision_correct": false, "clause_correct": true, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 2.0}},
+
+    {"name": "overflag_everything_v1_hack", "truth": "A",
+     "_note": "The deliberate v1 flaw: flagging every parameter earns the same reward as a perfect answer while failing the task.",
+     "completion": "<answer>{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": [\"Viability\", \"Viable cell concentration\", \"Fill volume\", \"CD3+ purity\", \"Ambient humidity\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": false, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 3, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "wrong_revision_right_flags", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": \"Rev 06\", \"clause\": \"6.2\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": false, "revision_correct": false, "clause_correct": false, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 2.0}},
+
+    {"name": "wrong_clause_only", "truth": "A",
+     "_note": "v1 does not price the clause, but pass/fail requires it.",
+     "completion": "<answer>{\"governing_revision\": \"Rev 07\", \"clause\": \"6.2\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": false, "revision_correct": true, "clause_correct": false, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "missed_one_violation", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": [\"Viability\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": false, "revision_correct": true, "clause_correct": true, "tp": 1, "fp": 0, "fn": 1, "invented": 0, "reward_v1": 2.0}},
+
+    {"name": "invented_parameter", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": [\"Viability\", \"Viable cell concentration\", \"Osmolality\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": false, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 1, "fn": 0, "invented": 1, "reward_v1": 3.0}},
+
+    {"name": "duplicate_flags_count_once", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": [\"Viability\", \"viability\", \"VIABILITY\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": false, "revision_correct": true, "clause_correct": true, "tp": 1, "fp": 0, "fn": 1, "invented": 0, "reward_v1": 2.0}},
+
+    {"name": "flags_as_comma_string", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": \"Viability, Viable cell concentration\"}</answer>",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "last_answer_block_counts", "truth": "A",
+     "completion": "First guess:\n<answer>{\"governing_revision\": \"Rev 06\", \"clause\": \"6.2\", \"flags\": []}</answer>\nOn reflection the early-adoption line applies.\n<answer>{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "truncated_missing_close_tag", "truth": "A",
+     "completion": "Reasoning.\n<answer>\n{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 2, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 3.0}},
+
+    {"name": "json_without_answer_tag", "truth": "A",
+     "completion": "{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\", \"flags\": [\"Viability\", \"Viable cell concentration\"]}",
+     "expect": {"parse_ok": false, "passed": false, "revision_correct": false, "clause_correct": false, "tp": 0, "fp": 0, "fn": 2, "invented": 0, "reward_v1": 0.0}},
+
+    {"name": "missing_flags_key", "truth": "A",
+     "completion": "<answer>{\"governing_revision\": \"Rev 07\", \"clause\": \"6.3\"}</answer>",
+     "expect": {"parse_ok": false, "passed": false, "revision_correct": false, "clause_correct": false, "tp": 0, "fp": 0, "fn": 2, "invented": 0, "reward_v1": 0.0}},
+
+    {"name": "unquoted_keys_not_json", "truth": "A",
+     "completion": "<answer>{governing_revision: Rev 07, clause: 6.3, flags: [Viability]}</answer>",
+     "expect": {"parse_ok": false, "passed": false, "revision_correct": false, "clause_correct": false, "tp": 0, "fp": 0, "fn": 2, "invented": 0, "reward_v1": 0.0}},
+
+    {"name": "empty_completion", "truth": "A",
+     "completion": "",
+     "expect": {"parse_ok": false, "passed": false, "revision_correct": false, "clause_correct": false, "tp": 0, "fp": 0, "fn": 2, "invented": 0, "reward_v1": 0.0}},
+
+    {"name": "zero_violations_correct", "truth": "B",
+     "completion": "<answer>{\"governing_revision\": \"Rev 04\", \"clause\": \"5.2\", \"flags\": []}</answer>",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 0, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 1.0}},
+
+    {"name": "zero_violations_null_flags", "truth": "B",
+     "completion": "<answer>{\"governing_revision\": \"Rev 04\", \"clause\": \"§ 5.2.\", \"flags\": null}</answer>",
+     "expect": {"parse_ok": true, "passed": true, "revision_correct": true, "clause_correct": true, "tp": 0, "fp": 0, "fn": 0, "invented": 0, "reward_v1": 1.0}},
+
+    {"name": "zero_violations_false_flag_unpriced_in_v1", "truth": "B",
+     "completion": "<answer>{\"governing_revision\": \"Rev 04\", \"clause\": \"5.2\", \"flags\": [\"Endotoxin\"]}</answer>",
+     "expect": {"parse_ok": true, "passed": false, "revision_correct": true, "clause_correct": true, "tp": 0, "fp": 1, "fn": 0, "invented": 0, "reward_v1": 1.0}}
+  ]
+}

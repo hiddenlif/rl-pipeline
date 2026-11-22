@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+models/
+checkpoints/
+runs/
+outputs/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.safetensors
