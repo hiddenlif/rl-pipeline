@@ -521,5 +521,5 @@ Reading (Opus):
 ## 2026-12-08 — Handoff to ChatGPT Sol 6.2 (Kalif's decision)
 
 - Kalif asked for the work to be handed off in its current state to ChatGPT Sol 6.2 (high effort). Claude Opus wrote `HANDOFF-2026-12-08.md` at the repo root: rules, status, uncommitted files, the open temperature decision and the next steps.
-- Repo state at handoff: unchanged since 2026-11-23. Last commit `1b30f19`; P1 Stages 3–5 are uncommitted. No GRPO run 2, no smoke run.
+- Repo state at handoff: unchanged since 2026-11-23 until Kalif asked for a commit. Commits `42af048` (P1 Stages 3–4) and `16e36b7` (P1 Stage 5, log, handoff) were made after both test suites passed (p1_rl 86, p2_pipeline 46). No GRPO run 2, no smoke run.
 - The temperature decision (§5 of the handoff) was still open at handoff.
