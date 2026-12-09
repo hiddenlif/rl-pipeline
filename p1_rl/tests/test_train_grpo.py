@@ -1,6 +1,6 @@
 """CPU-only tests for train_grpo.py: config loading, data guard, dataset construction (truth survives
 `datasets`), and the logging reward wrapper. No GPU, no model, no vLLM. Reads only splits/train.jsonl
-(for the real-data round trip) and splits/manifest.json."""
+(for the real-data round trip), splits/train_hardneg.jsonl (+ its manifest) and splits/manifest.json."""
 import copy
 import json
 import sys
@@ -126,6 +126,130 @@ def test_example_shape():
         tg.to_example(dict(ROW, prompt=ROW["prompt"][:1]))
     with pytest.raises(tg.GRPOError):
         tg.to_example(dict(ROW, truth="x"))
+
+
+# ---------------------------------------------------------------- extra_train_data (hard negatives)
+
+def _hn_rows(n=3):
+    rows = [json.loads(l) for l in tg.HARDNEG_PATH.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return rows[:n]
+
+
+def _write_hn(tmp_path, rows, manifest_sha=None):
+    """A temp stand-in for train_hardneg.jsonl plus a matching (or deliberately wrong) hardneg manifest."""
+    f = tmp_path / "train_hardneg.jsonl"
+    f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    m = tmp_path / "hardneg_manifest.json"
+    m.write_text(json.dumps({"sha256": {f.name: manifest_sha or tg.sha256_file(f)}}), encoding="utf-8")
+    return f, m
+
+
+def _extra_cfg(path):
+    return {"extra_train_data": [str(path)]}
+
+
+def test_extra_train_data_accepts_the_real_hard_negative_file():
+    cfg = {"extra_train_data": ["p1_rl/splits/train_hardneg.jsonl"]}
+    ex, recs = tg.load_extra_examples(cfg, tg.MANIFEST_PATH)
+    assert len(ex) == 240 and all(e["split"] == "train_hardneg" for e in ex)
+    assert recs == [{"path": str(tg.HARDNEG_PATH), "sha256": tg.sha256_file(tg.HARDNEG_PATH), "n_rows": 240}]
+    assert all(e["id"].startswith("p1-train_hardneg-") for e in ex)
+    # no extra_train_data -> nothing added
+    assert tg.load_extra_examples({}, tg.MANIFEST_PATH) == ([], [])
+
+
+def test_extra_train_data_refuses_wrong_paths():
+    for rel in ("p1_rl/splits/dev.jsonl", "p1_rl/splits/heldout.jsonl", "p1_rl/splits/train.jsonl",
+                "p1_rl/demonstrations.jsonl", "p1_rl/splits/train_hardneg_copy.jsonl"):
+        with pytest.raises(tg.GRPOError, match="only allowed entry"):
+            tg.load_extra_examples({"extra_train_data": [rel]}, tg.MANIFEST_PATH)
+    with pytest.raises(tg.GRPOError, match="twice"):
+        tg.check_extra_paths({"extra_train_data": ["p1_rl/splits/train_hardneg.jsonl"] * 2})
+
+
+def test_extra_train_data_refuses_hash_mismatch(tmp_path):
+    f, m = _write_hn(tmp_path, _hn_rows(), manifest_sha="0" * 64)
+    with pytest.raises(tg.GRPOError, match="sha256"):
+        tg.load_extra_examples(_extra_cfg(f), tg.MANIFEST_PATH, allowed=f, hn_manifest_path=m)
+    # the same rows with a matching hash pass, so the refusal above was the hash
+    f, m = _write_hn(tmp_path, _hn_rows())
+    ex, recs = tg.load_extra_examples(_extra_cfg(f), tg.MANIFEST_PATH, allowed=f, hn_manifest_path=m)
+    assert len(ex) == 3 and recs[0]["n_rows"] == 3
+    # a file edited after the manifest was written is refused
+    f.write_text(f.read_text(encoding="utf-8").replace("p1-train_hardneg-000000", "p1-train_hardneg-000009"),
+                 encoding="utf-8")
+    with pytest.raises(tg.GRPOError, match="sha256"):
+        tg.load_extra_examples(_extra_cfg(f), tg.MANIFEST_PATH, allowed=f, hn_manifest_path=m)
+
+
+def test_extra_train_data_refuses_non_train_family(tmp_path):
+    rows = _hn_rows()
+    rows[1] = dict(rows[1], family_id="F999")
+    f, m = _write_hn(tmp_path, rows)
+    with pytest.raises(tg.GRPOError, match="train families"):
+        tg.load_extra_examples(_extra_cfg(f), tg.MANIFEST_PATH, allowed=f, hn_manifest_path=m)
+    # a real dev or heldout family id (from the manifest) is refused too
+    mf = json.loads(tg.MANIFEST_PATH.read_text(encoding="utf-8"))["splits"]
+    for s in ("dev", "heldout"):
+        rows = _hn_rows()
+        rows[0] = dict(rows[0], family_id=mf[s]["family_ids"][0])
+        f, m = _write_hn(tmp_path, rows)
+        with pytest.raises(tg.GRPOError, match="train families"):
+            tg.load_extra_examples(_extra_cfg(f), tg.MANIFEST_PATH, allowed=f, hn_manifest_path=m)
+
+
+def test_extra_train_data_refuses_dev_heldout_and_train_split_values(tmp_path):
+    for split in ("dev", "heldout", "train"):
+        rows = _hn_rows()
+        rows[2] = dict(rows[2], split=split)
+        f, m = _write_hn(tmp_path, rows)
+        with pytest.raises(tg.GRPOError, match="split"):
+            tg.load_extra_examples(_extra_cfg(f), tg.MANIFEST_PATH, allowed=f, hn_manifest_path=m)
+
+
+def test_extra_train_data_refuses_bad_ids(tmp_path):
+    rows = _hn_rows()
+    rows[0] = dict(rows[0], id="p1-dev-000001")
+    f, m = _write_hn(tmp_path, rows)
+    with pytest.raises(tg.GRPOError, match="p1-train_hardneg-"):
+        tg.load_extra_examples(_extra_cfg(f), tg.MANIFEST_PATH, allowed=f, hn_manifest_path=m)
+    f, m = _write_hn(tmp_path, [_hn_rows()[0]] * 2)
+    with pytest.raises(tg.GRPOError, match="duplicate"):
+        tg.load_extra_examples(_extra_cfg(f), tg.MANIFEST_PATH, allowed=f, hn_manifest_path=m)
+
+
+def test_hard_negative_rows_pass_the_reward_split_guard_and_train_guard_still_refuses_them():
+    ex, _ = tg.load_extra_examples({"extra_train_data": ["p1_rl/splits/train_hardneg.jsonl"]}, tg.MANIFEST_PATH)
+    comps = [[{"role": "assistant", "content": "no answer here"}]] * 2
+    got = reward.make_grpo_reward("v1")([None] * 2, comps, [ex[0]["truth"]] * 2, split=[ex[0]["split"]] * 2)
+    assert len(got) == 2  # 'train_hardneg' is not 'heldout'
+    # the plain train.jsonl guard still refuses hard-negative rows (split / id prefix)
+    with pytest.raises(tg.GRPOError):
+        tg.guard_rows(_hn_rows(1), tg.load_train_families(tg.MANIFEST_PATH))
+
+
+def test_config_extra_train_data_must_be_a_list(tmp_path):
+    import yaml
+    cfg = yaml.safe_load(CFG_PATH.read_text())
+    cfg["extra_train_data"] = "p1_rl/splits/train_hardneg.jsonl"
+    p = tmp_path / "bad.yaml"
+    p.write_text(yaml.safe_dump(cfg))
+    with pytest.raises(tg.GRPOError, match="list"):
+        tg.load_config(p)
+
+
+def test_v2_configs_differ_from_v1_only_where_intended():
+    import yaml
+    v1 = yaml.safe_load(CFG_PATH.read_text())
+    for name, steps in (("grpo_v2", None), ("grpo_v2_smoke", 20)):
+        cfg = tg.load_config(P1 / "configs" / f"{name}.yaml")
+        want = copy.deepcopy(v1)
+        want.update(name=name, output_dir=f"checkpoints/{name}", reward_version="v2",
+                    extra_train_data=["p1_rl/splits/train_hardneg.jsonl"])
+        if steps:
+            want["grpo"].update(max_steps=steps, save_strategy="no")
+        assert cfg == want
+        assert tg.check_extra_paths(cfg) == [tg.HARDNEG_PATH.resolve()]
 
 
 # ---------------------------------------------------------------- reward wrapper

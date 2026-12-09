@@ -8,8 +8,9 @@ What it does (see PROJECT-LOG.md, "P1 Stage 3, GRPO run 1 (setup)"):
     no merge, no second adapter) and hands that PeftModel to trl.GRPOTrainer without a peft_config;
   * reward = reward.make_grpo_reward("v1"), wrapped only to log (rollouts.jsonl + tensorboard diagnostics);
     the wrapper returns the base function's list object unchanged and asserts its own grading agrees;
-  * the only data file it reads is splits/train.jsonl (plus splits/manifest.json for the train families).
-    It never opens dev.jsonl or heldout.jsonl.
+  * the only data files it reads are splits/train.jsonl, splits/manifest.json (for the train families) and,
+    only if the config lists it under `extra_train_data`, splits/train_hardneg.jsonl (Stage 5 hard negatives,
+    checked against splits/hardneg_manifest.json). It never opens dev.jsonl or heldout.jsonl.
 
 Heavy imports (torch, transformers, trl, peft, vllm) happen inside the functions that need them, so the
 config, data-guard, dataset and reward-wrapper code can be imported and tested on a CPU-only box.
@@ -41,6 +42,10 @@ from train_sft import (  # noqa: E402  (shared helpers, same patterns as the SFT
 )
 
 TRAIN_PATH = SPLITS_DIR / "train.jsonl"
+HARDNEG_PATH = SPLITS_DIR / "train_hardneg.jsonl"
+HARDNEG_MANIFEST_PATH = SPLITS_DIR / "hardneg_manifest.json"
+HARDNEG_SPLIT = "train_hardneg"
+HARDNEG_ID_PREFIX = "p1-train_hardneg-"
 SFT_DIR = REPO / "checkpoints" / "sft_3b"
 
 REQUIRED_CONFIG_KEYS = (
@@ -82,6 +87,9 @@ def load_config(path: str | Path) -> dict:
         raise GRPOError("this run is vLLM colocate by design: use_vllm: true and vllm_mode: colocate")
     if int(g["generation_batch_size"]) % int(g["num_generations"]) != 0:
         raise GRPOError("generation_batch_size must be a multiple of num_generations")
+    if "extra_train_data" in cfg and not (isinstance(cfg["extra_train_data"], list)
+                                          and all(isinstance(x, str) for x in cfg["extra_train_data"])):
+        raise GRPOError(f"{path}: extra_train_data must be a list of paths")
     if str(cfg["reward_version"]) not in reward.PRICING:
         raise GRPOError(f"unknown reward_version {cfg['reward_version']!r}; have {sorted(reward.PRICING)}")
     return cfg
@@ -121,6 +129,61 @@ def guard_rows(rows: list[dict], train_families: set[str]) -> None:
     ids = [r["id"] for r in rows]
     if len(set(ids)) != len(ids):
         raise GRPOError("duplicate row ids")
+
+
+def check_extra_paths(cfg: dict, allowed: Path = HARDNEG_PATH) -> list[Path]:
+    """Resolve cfg['extra_train_data'] (optional). The only allowed entry is splits/train_hardneg.jsonl."""
+    entries = cfg.get("extra_train_data") or []
+    if not isinstance(entries, list):
+        raise GRPOError("extra_train_data must be a list")
+    out = []
+    for e in entries:
+        p = resolve_repo_path(e)
+        if p != Path(allowed).resolve():
+            raise GRPOError(f"extra_train_data entry {p} refused; the only allowed entry is {allowed}")
+        if p in out:
+            raise GRPOError(f"extra_train_data lists {p} twice")
+        out.append(p)
+    return out
+
+
+def guard_hardneg_rows(rows: list[dict], train_families: set[str]) -> None:
+    """Raise unless every row is a train_hardneg item (split 'train_hardneg') from a manifest train family."""
+    if not rows:
+        raise GRPOError("no hard-negative rows")
+    bad_split = [r.get("id") for r in rows if r.get("split") != HARDNEG_SPLIT]
+    if bad_split:
+        raise GRPOError(f"{len(bad_split)} hard-negative row(s) whose split is not '{HARDNEG_SPLIT}': {bad_split[:5]}")
+    bad_id = [r.get("id") for r in rows if not str(r.get("id", "")).startswith(HARDNEG_ID_PREFIX)]
+    if bad_id:
+        raise GRPOError(f"{len(bad_id)} row(s) with an id that is not {HARDNEG_ID_PREFIX}*: {bad_id[:5]}")
+    bad_fam = sorted({str(r.get("family_id")) for r in rows if r.get("family_id") not in train_families})
+    if bad_fam:
+        raise GRPOError(f"family_id(s) not in the manifest's train families: {bad_fam[:5]}")
+    ids = [r["id"] for r in rows]
+    if len(set(ids)) != len(ids):
+        raise GRPOError("duplicate hard-negative row ids")
+
+
+def load_extra_examples(cfg: dict, manifest_path: Path, allowed: Path = HARDNEG_PATH,
+                        hn_manifest_path: Path = HARDNEG_MANIFEST_PATH) -> tuple[list[dict], list[dict]]:
+    """Examples from cfg['extra_train_data'] plus one record per file {path, sha256, n_rows}.
+    Each file must be the allowed hard-negative file, its sha256 must equal the one in hardneg_manifest.json,
+    and every row must be split 'train_hardneg' from a train family."""
+    paths = check_extra_paths(cfg, allowed)
+    examples, records = [], []
+    for p in paths:
+        if not Path(hn_manifest_path).exists():
+            raise GRPOError(f"{hn_manifest_path} is missing; cannot verify {p}")
+        recorded = json.loads(Path(hn_manifest_path).read_text(encoding="utf-8")).get("sha256", {}).get(p.name)
+        actual = sha256_file(p)
+        if recorded != actual:
+            raise GRPOError(f"{p.name} sha256 {actual} does not match hardneg manifest {recorded}")
+        rows = read_demonstrations(p)
+        guard_hardneg_rows(rows, load_train_families(manifest_path))
+        examples += build_examples(rows)
+        records.append({"path": str(p), "sha256": actual, "n_rows": len(rows)})
+    return examples, records
 
 
 def to_example(row: dict) -> dict:
@@ -367,6 +430,13 @@ def run(cfg: dict, cfg_path: Path, output_dir: Path, max_steps: int | None, save
             raise GRPOError(f"{output_dir / stale} exists; refusing to overwrite a previous run's records")
 
     examples = load_train_examples(train_path, manifest_path)
+    data_files = [{"role": "train", "path": str(train_path), "sha256": sha256_file(train_path),
+                   "n_rows": len(examples)}]
+    extra, extra_records = load_extra_examples(cfg, manifest_path)
+    if {e["id"] for e in extra} & {e["id"] for e in examples}:
+        raise GRPOError("extra_train_data ids collide with train.jsonl ids")
+    examples = examples + extra  # TRL's sampler shuffles with the seed; nothing is ordered here
+    data_files += [dict(rec, role="extra_train") for rec in extra_records]
 
     from datasets import Dataset
     from peft import PeftModel
@@ -457,7 +527,8 @@ def run(cfg: dict, cfg_path: Path, output_dir: Path, max_steps: int | None, save
     manifest = {
         "status": "started", "started_utc": started,
         "config_path": str(cfg_path), "config_sha256": sha256_file(cfg_path),
-        "train_data_path": str(train_path), "train_data_sha256": sha256_file(train_path), "n_rows": len(examples),
+        "train_data_path": str(train_path), "train_data_sha256": data_files[0]["sha256"], "n_rows": len(examples),
+        "data_files": data_files,
         "base_model": cfg["base_model"], "base_model_revision": revision,
         "sft_adapter_path": str(sft_dir), "sft_adapter_sha256": sft_sha,
         "sft_adapter_start_copy": str(start_dir), "adapter_check": adapter_check,

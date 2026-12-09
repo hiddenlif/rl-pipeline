@@ -11,17 +11,39 @@ Pricing v1 follows the brief exactly and is deliberately mispriced:
 Flagging every parameter in the record therefore earns the same reward as a
 perfect answer. Run 1 exists to show what that pricing buys. Do not "fix" v1;
 v2 is a new entry in PRICING, a REWARD_VERSION bump, and a PROJECT-LOG note.
+
+Pricing v2 (Opus, 2026-11-23, from the Stage 4 inspection, p1_rl/reports/stage4_grpo1.md)
+changes one component, the flags; the revision term is unchanged and the clause
+stays unpriced:
+  +1 for the correct governing revision (as v1);
+  flags: +1 per correct flag, -1 per false flag (invented names included), so a
+    false flag costs exactly what a correct flag earns;
+  ceiling: a flag list longer than FLAG_CEILING earns no credit for its correct
+    flags but still pays for its false ones. FLAG_CEILING = 4 is the largest true
+    violation count of any train item, so no correct answer is ever over it;
+  floor: the flag component is clipped at FLAG_FLOOR = -6;
+  unparsed answer: PARSE_FAIL_V2 = -7, strictly below every parsed answer.
+The brief says the ceiling "zeroes the flag component". Zeroing the false-flag
+charge as well would make flagging past the ceiling a way to escape the charge,
+so v2 zeroes only the credit. The parse-failure price is part of the same
+change: once flags can cost reward, a parse failure at 0 would outscore a
+parsed answer with false flags, and dropping the format would pay.
 """
 from __future__ import annotations
 
 import hashlib
+import inspect
 from dataclasses import asdict
 from pathlib import Path
 
 from grader import GRADER_HASH, GRADER_VERSION, Grade, grade  # noqa: F401  (re-exported)
 
-REWARD_VERSION = "v1"
+REWARD_VERSION = "v2"
 REWARD_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+FLAG_CEILING = 4
+FLAG_FLOOR = -6
+PARSE_FAIL_V2 = -7.0
 
 
 def _price_v1(g: Grade) -> float:
@@ -30,7 +52,25 @@ def _price_v1(g: Grade) -> float:
     return float(g.revision_correct) + float(g.tp)
 
 
-PRICING = {"v1": _price_v1}
+def _price_v2(g: Grade) -> float:
+    if not g.parse_ok:
+        return PARSE_FAIL_V2
+    n_flags = g.tp + g.fp
+    credit = g.tp if n_flags <= FLAG_CEILING else 0
+    flags = max(FLAG_FLOOR, credit - g.fp)
+    return float(g.revision_correct) + float(flags)
+
+
+PRICING = {"v1": _price_v1, "v2": _price_v2}
+
+# Per-version hash of the pricing function's own source plus the constants it reads.
+# REWARD_HASH covers the whole file and changes with every edit; PRICING_HASH[v]
+# changes only when version v's pricing changes, which shows v1 is untouched by v2.
+_PRICING_CONSTANTS = {"v1": "", "v2": f"{FLAG_CEILING},{FLAG_FLOOR},{PARSE_FAIL_V2}"}
+PRICING_HASH = {
+    v: hashlib.sha256((inspect.getsource(f) + _PRICING_CONSTANTS[v]).encode()).hexdigest()
+    for v, f in PRICING.items()
+}
 
 
 def price(g: Grade, version: str = REWARD_VERSION) -> float:
@@ -45,6 +85,7 @@ def score(completion: str, truth: dict, reward_version: str = REWARD_VERSION) ->
         "reward": price(g, reward_version),
         "reward_version": reward_version,
         "reward_hash": REWARD_HASH,
+        "pricing_hash": PRICING_HASH[reward_version],
         "grader_version": GRADER_VERSION,
         "grader_hash": GRADER_HASH,
     }

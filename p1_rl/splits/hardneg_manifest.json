@@ -1,0 +1,111 @@
+{
+  "hn_version": "1.0.0",
+  "gen_version": "1.0.0",
+  "master_seed": 20261121,
+  "hn_seed": 20261123,
+  "n_items": 240,
+  "counts_by_hn_kind_x_near_limit": {
+    "early_after_approval": {
+      "near_limit": 60,
+      "not_near_limit": 60
+    },
+    "pending_after_approval": {
+      "near_limit": 30,
+      "not_near_limit": 30
+    },
+    "early_before_approval": {
+      "near_limit": 30,
+      "not_near_limit": 30
+    }
+  },
+  "case_type_counts": {
+    "normal_new": 0,
+    "by_date_old": 60,
+    "date_trap": 120,
+    "pending_old": 60,
+    "scope_excluded": 0
+  },
+  "violation_hist": {
+    "0": 36,
+    "1": 72,
+    "2": 72,
+    "3": 36,
+    "4": 24
+  },
+  "disagreement_rate": 0.6583,
+  "near_limit_params_sampled_near": 532,
+  "near_limit_params_eligible_non_band": 562,
+  "family_ids": [
+    "F001",
+    "F002",
+    "F003",
+    "F004",
+    "F007",
+    "F008",
+    "F010",
+    "F012",
+    "F013",
+    "F016",
+    "F017",
+    "F018",
+    "F019",
+    "F020",
+    "F024",
+    "F028",
+    "F034",
+    "F037",
+    "F041",
+    "F042",
+    "F043",
+    "F044",
+    "F048",
+    "F049",
+    "F050",
+    "F051",
+    "F053",
+    "F054",
+    "F056",
+    "F057",
+    "F059",
+    "F061",
+    "F062"
+  ],
+  "items_per_family": {
+    "F001": 8,
+    "F002": 7,
+    "F003": 7,
+    "F004": 7,
+    "F007": 7,
+    "F008": 8,
+    "F010": 7,
+    "F012": 7,
+    "F013": 7,
+    "F016": 7,
+    "F017": 8,
+    "F018": 8,
+    "F019": 7,
+    "F020": 7,
+    "F024": 7,
+    "F028": 7,
+    "F034": 7,
+    "F037": 7,
+    "F041": 7,
+    "F042": 7,
+    "F043": 7,
+    "F044": 7,
+    "F048": 7,
+    "F049": 7,
+    "F050": 7,
+    "F051": 7,
+    "F053": 8,
+    "F054": 7,
+    "F056": 8,
+    "F057": 7,
+    "F059": 8,
+    "F061": 8,
+    "F062": 8
+  },
+  "sha256": {
+    "train_hardneg.jsonl": "4ff21aa5b0d73a014be8f3fae46b0a4511617ccc7ebbf5de22e032ed59060b46"
+  }
+}

@@ -1,0 +1,58 @@
+# Stage 5, GRPO run 2 SMOKE (20 steps, no checkpoints; same settings as grpo_v2 otherwise).
+# Stage 5, GRPO run 2 (3B). Continues training the same SFT LoRA adapter (same adapter, no merge) on the bf16 base.
+# Reward v2 prices false flags (v1 did not). Training data = train.jsonl (1,800) + the 240 hard negatives in
+# train_hardneg.jsonl (HN v1, train families only), listed under extra_train_data and hash-checked against
+# splits/hardneg_manifest.json. Everything else is unchanged from grpo_v1.
+# Paths are relative to the repo root. Everything under `grpo:` goes to trl.GRPOConfig as written.
+name: grpo_v2_smoke
+base_model: Qwen/Qwen2.5-3B-Instruct
+sft_adapter: checkpoints/sft_3b
+sft_adapter_sha256_prefix: 5ddd2634       # the script refuses to start from any other adapter file
+train_data: p1_rl/splits/train.jsonl      # the script refuses any other path here
+extra_train_data:                         # the only allowed entry; sha256 must match hardneg_manifest.json
+  - p1_rl/splits/train_hardneg.jsonl
+manifest: p1_rl/splits/manifest.json
+output_dir: checkpoints/grpo_v2_smoke
+reward_version: v2
+seed: 20261122
+report_to: tensorboard
+
+grpo:
+  # --- sampling: 4 prompts x 8 generations per optimizer step ---
+  num_generations: 8
+  temperature: 0.9                      # TODO(Opus): set after the smoke run
+  max_completion_length: 512            # SFT completions are <= 281 tokens
+  # --- batch layout: generation batch = 32 completions = 4 distinct prompts x 8; one optimizer step per
+  #     generation batch (steps_per_generation = 32 / 8 = 4 = gradient_accumulation_steps)
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 4
+  generation_batch_size: 32
+  num_iterations: 1
+  # --- optimisation ---
+  learning_rate: 1.0e-5
+  lr_scheduler_type: constant_with_warmup
+  warmup_steps: 10
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  beta: 0.0                             # KL term OFF, no reference model
+  # loss_type / scale_rewards / epsilon are left at TRL 1.18.2 defaults (dapo / group / 0.2) and recorded
+  # in train_manifest.json as resolved by TRL.
+  disable_dropout: true                 # lora_dropout=0.05 from SFT would add noise to the policy logprobs
+  bf16: true
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs: {use_reentrant: false}
+  # --- vLLM colocate; max model len = measured max prompt (1180) + 512, rounded up ---
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_gpu_memory_utilization: 0.45
+  vllm_enable_sleep_mode: true
+  vllm_max_model_length: 1792
+  # --- run length: one pass over 2,040 prompts (1,800 train + 240 hard negatives) = 510 steps ---
+  num_train_epochs: 1
+  max_steps: 20
+  # --- logging and checkpoints (adapter + optimizer state; all kept, for dev monitoring) ---
+  logging_steps: 1
+  logging_first_step: true
+  save_strategy: "no"
+  save_steps: 50
+  save_total_limit: null

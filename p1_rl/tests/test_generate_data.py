@@ -18,7 +18,9 @@ sys.path.insert(0, os.path.dirname(HERE))
 import generate_data as gen  # noqa: E402
 
 SEED = 20261121
+HN_SEED = 4242  # test seed; the committed file uses --hn-seed 20261123
 EPS = 1e-9
+REPO_P1 = os.path.dirname(HERE)
 
 
 def read_jsonl(path):
@@ -133,7 +135,7 @@ class GeneratorTests(unittest.TestCase):
         cls.items = {s: read_jsonl(os.path.join(cls.out, f"{s}.jsonl")) for s in gen.SPLITS}
         cls.demos = read_jsonl(cls.demo_path)
         cls.fams = {f["sop_id"]: f for f in gen.build_families(SEED)}
-        cls.hn_path, cls.hn = gen.generate_hard_negatives(SEED, 4242, 120, cls.out)
+        cls.hn_path, cls.hn = gen.generate_hard_negatives(SEED, HN_SEED, 240, cls.out)
         cls.hn = read_jsonl(cls.hn_path)
 
     @classmethod
@@ -225,8 +227,9 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(i["split"], s)
                 self.assertEqual(i["meta"]["gen_version"], "1.0.0")
         self.assertEqual(len(self.demos), 620)
-        self.assertEqual(len(self.hn), 120)
-        self.assertTrue(all(i["case_type"] == "date_trap" for i in self.hn))
+        self.assertEqual(len(self.hn), 240)
+        self.assertEqual({c: sum(i["case_type"] == c for i in self.hn) for c in gen.CASE_TYPES},
+                         {"normal_new": 0, "by_date_old": 60, "date_trap": 120, "pending_old": 60, "scope_excluded": 0})
         # A/B balance inside each case type is within one item
         for s in gen.SPLITS:
             for c in gen.CASE_TYPES:
@@ -269,18 +272,183 @@ class GeneratorTests(unittest.TestCase):
             gen.generate(SEED, out)
             before = {n: sha(os.path.join(out, n)) for n in os.listdir(out)}
             dbefore = sha(os.path.join(t, "demonstrations.jsonl"))
-            rc = gen.main(["--seed", str(SEED), "--out", out, "--hard-negatives", "120", "--hn-seed", "4242"])
+            rc = gen.main(["--seed", str(SEED), "--out", out, "--hard-negatives", "240", "--hn-seed", str(HN_SEED)])
             self.assertEqual(rc, 0)
             after = {n: sha(os.path.join(out, n)) for n in os.listdir(out)}
-            self.assertEqual(set(after) - set(before), {"train_hardneg.jsonl"})
+            self.assertEqual(set(after) - set(before), {"train_hardneg.jsonl", "hardneg_manifest.json"})
             for n in before:
                 self.assertEqual(before[n], after[n], n)
             self.assertEqual(dbefore, sha(os.path.join(t, "demonstrations.jsonl")))
             self.assertEqual(sha(os.path.join(out, "train_hardneg.jsonl")), sha(self.hn_path))
         # a different hn seed gives different items from the same train families
-        _, other = gen.generate_hard_negatives(SEED, 4243, 120, os.path.join(self.tmp.name, "hn2"))
+        _, other = gen.generate_hard_negatives(SEED, HN_SEED + 1, 240, os.path.join(self.tmp.name, "hn2"))
         self.assertNotEqual([i["prompt"][1]["content"] for i in other], [i["prompt"][1]["content"] for i in self.hn])
         self.assertEqual({i["family_id"] for i in other} - {i["family_id"] for i in self.items["train"]}, set())
+
+    # -- hard negatives (HN v1) ----------------------------------------------
+    def _hn_parsed(self, it):
+        docs, rec = parse_prompt(it["prompt"])
+        gov = text_governing(docs, rec)
+        new = docs[0] if docs[0]["rev"] > docs[1]["rev"] else docs[1]
+        old = docs[1] if new is docs[0] else docs[0]
+        return docs, rec, gov, new, old
+
+    def test_default_splits_unchanged(self):
+        """Regenerating the default splits (HN code present) reproduces the committed hashes byte for byte."""
+        with open(os.path.join(REPO_P1, "splits", "manifest.json"), encoding="utf-8") as f:
+            committed = json.load(f)["sha256"]
+        for name in ("train.jsonl", "dev.jsonl", "heldout.jsonl"):
+            self.assertEqual(sha(os.path.join(self.out, name)), committed[name], name)  # hashes the temp copy
+        self.assertEqual(sha(self.demo_path), committed["demonstrations.jsonl"])
+        self.assertEqual(gen.GEN_VERSION, "1.0.0")
+        self.assertEqual(self.manifest["sha256"], committed)
+
+    def test_hn_group_counts(self):
+        self.assertEqual(len(self.hn), 240)
+        self.assertEqual([i["id"] for i in self.hn], [f"p1-train_hardneg-{k:06d}" for k in range(240)])
+        by_kind = {k: [i for i in self.hn if i["meta"]["hn_kind"] == k] for k in gen.HN_KINDS}
+        self.assertEqual({k: len(v) for k, v in by_kind.items()},
+                         {"early_after_approval": 120, "pending_after_approval": 60, "early_before_approval": 60})
+        for k, v in by_kind.items():
+            self.assertEqual(sum(i["meta"]["near_limit"] for i in v), len(v) // 2, k)
+            self.assertTrue(all(i["case_type"] == gen.HN_CASE[k] for i in v), k)
+        for i in self.hn:
+            self.assertEqual(i["split"], "train_hardneg")
+            self.assertEqual(i["meta"]["hn_version"], gen.HN_VERSION)
+            self.assertEqual(i["meta"]["hn_seed"], HN_SEED)
+            self.assertEqual(i["meta"]["gen_version"], gen.GEN_VERSION)
+            self.assertIsInstance(i["meta"]["near_limit"], bool)
+            if not i["meta"]["near_limit"]:
+                self.assertEqual(i["meta"]["near_limit_params"], [])
+        # odd n still apportions 50/25/25 and splits each group in halves
+        fams = [f for f in gen.build_families(SEED) if f["split"] == "train"]
+        items, _ = gen.build_hard_negatives(SEED, 9, 37, fams)
+        self.assertEqual([sum(i["meta"]["hn_kind"] == k for i in items) for k in gen.HN_KINDS], [19, 9, 9])
+        # violation counts and disagreement follow the planned mixes exactly
+        hist = [sum(i["meta"]["n_violations"] == v for i in self.hn) for v in range(5)]
+        self.assertEqual(hist, gen.apportion(240, gen.VIOL_MIX))
+        self.assertEqual(sum(bool(i["truth"]["disagreement_parameters"]) for i in self.hn),
+                         int(round(gen.DISAGREE_RATE * 240)))
+        for k, v in by_kind.items():
+            ab = [i["meta"]["doc_a_is_newer"] for i in v]
+            self.assertLessEqual(abs(sum(ab) - (len(ab) - sum(ab))), 1, k)
+
+    def test_hn_date_windows_and_governing(self):
+        for it in self.hn:
+            docs, rec, gov, new, old = self._hn_parsed(it)
+            kind, d, code = it["meta"]["hn_kind"], rec["date"], rec["code"]
+            gap = (new["effective"] - new["approved"]).days
+            after = (d - new["approved"]).days
+            if kind == "early_after_approval":
+                self.assertIn(code, new["early"], it["id"])
+                self.assertTrue(0 <= after <= min(10, gap - 1), (it["id"], after))
+                self.assertIs(gov, new)
+                self.assertEqual(it["case_type"], "date_trap")
+            elif kind == "pending_after_approval":
+                self.assertIn(code, new["scope"], it["id"])
+                self.assertNotIn(code, new["early"], it["id"])
+                self.assertTrue(new["early"], it["id"])  # the new revision does carry an early adoption line
+                self.assertTrue(0 <= after <= min(10, gap - 1), (it["id"], after))
+                self.assertIs(gov, old)
+                self.assertEqual(it["case_type"], "pending_old")
+            else:
+                self.assertIn(code, new["early"], it["id"])
+                self.assertTrue(-10 <= after <= -1, (it["id"], after))
+                self.assertGreaterEqual(d, old["effective"], it["id"])
+                self.assertIs(gov, old)
+                self.assertEqual(it["case_type"], "by_date_old")
+            # case_type / governing revision agree with the generator's structured data too
+            fam = self.fams[it["sop_id"]]
+            self.assertEqual(gen.classify_case(fam, code, d), it["case_type"], it["id"])
+            self.assertEqual(gen.governing_revision(fam, code, d)["label"], it["truth"]["governing_revision"])
+
+    def test_hn_train_families_only(self):
+        with open(os.path.join(REPO_P1, "splits", "manifest.json"), encoding="utf-8") as f:
+            mf = json.load(f)["splits"]
+        train_f = set(mf["train"]["family_ids"])
+        other_f = set(mf["dev"]["family_ids"]) | set(mf["heldout"]["family_ids"])
+        built = {f["family_id"]: f["split"] for f in gen.build_families(SEED)}
+        self.assertEqual({k for k, v in built.items() if v == "train"}, train_f)
+        hn_f = {i["family_id"] for i in self.hn}
+        self.assertTrue(hn_f <= train_f)
+        self.assertFalse(hn_f & other_f)
+        self.assertGreater(len(hn_f), 20)  # load is spread over many families, not a few
+        counts = {}
+        for i in self.hn:
+            counts[i["family_id"]] = counts.get(i["family_id"], 0) + 1
+        self.assertLessEqual(max(counts.values()) - min(counts.values()), 2)
+        # hard negatives live in a different id space from train/dev/heldout ids
+        self.assertFalse({i["id"] for i in self.hn} & {i["id"] for s in gen.SPLITS for i in self.items[s]})
+
+    def test_hn_near_limit_margins(self):
+        near_ok = near_eligible = 0
+        for it in self.hn:
+            docs, rec, gov, new, old = self._hn_parsed(it)
+            other = old if gov is new else new
+            fam = self.fams[it["sop_id"]]
+            dis = set(it["truth"]["disagreement_parameters"])
+            verified = set()
+            for name, lim in gov["limits"].items():
+                R = fam["param_defs"][name]["hi"] - fam["param_defs"][name]["lo"]
+                x = rec["values"][name]
+                govedges = [e for e in (lim["lo"], lim["hi"]) if e is not None]
+                alledges = list(govedges)
+                if name in other["limits"]:
+                    alledges += [e for e in (other["limits"][name]["lo"], other["limits"][name]["hi"]) if e is not None]
+                for e in alledges:  # the normal 1% clearance holds for every hard negative
+                    self.assertGreaterEqual(abs(x - e), 0.01 * R - EPS, (it["id"], name))
+                if text_status(lim, x):
+                    d = min(abs(x - e) for e in govedges)
+                else:
+                    d = (lim["lo"] - x) if (lim["lo"] is not None and x < lim["lo"]) else (x - lim["hi"])
+                if 0.01 * R + EPS < d <= 0.05 * R + EPS:
+                    verified.add(name)
+            near = set(it["meta"]["near_limit_params"])
+            self.assertTrue(near <= verified, (it["id"], near - verified))
+            if it["meta"]["near_limit"]:
+                eligible = set(gov["limits"]) - dis  # band (revision-disagreement) parameters are not targeted
+                near_eligible += len(eligible)
+                near_ok += len(eligible & verified)
+        share = near_ok / near_eligible
+        print(f"\n[hn] near-limit share of eligible governing parameters: {near_ok}/{near_eligible} = {share:.4f}")
+        self.assertGreaterEqual(share, 0.70)
+
+    def test_hn_deterministic_and_seed_sensitive(self):
+        with tempfile.TemporaryDirectory() as t:
+            a, _ = gen.generate_hard_negatives(SEED, HN_SEED, 240, os.path.join(t, "a"))
+            b, _ = gen.generate_hard_negatives(SEED, HN_SEED, 240, os.path.join(t, "b"))
+            c, _ = gen.generate_hard_negatives(SEED, HN_SEED + 1, 240, os.path.join(t, "c"))
+            self.assertEqual(sha(a), sha(b))
+            self.assertEqual(sha(a), sha(self.hn_path))
+            self.assertEqual(sha(os.path.join(t, "a", "hardneg_manifest.json")),
+                             sha(os.path.join(t, "b", "hardneg_manifest.json")))
+            self.assertNotEqual(sha(a), sha(c))
+            ia, ic = read_jsonl(a), read_jsonl(c)
+            self.assertNotEqual([i["prompt"][1]["content"] for i in ia], [i["prompt"][1]["content"] for i in ic])
+            with open(os.path.join(t, "a", "hardneg_manifest.json"), encoding="utf-8") as f:
+                man = json.load(f)
+            self.assertEqual(man["sha256"]["train_hardneg.jsonl"], sha(a))
+            self.assertEqual(man["n_items"], 240)
+            self.assertEqual(man["hn_seed"], HN_SEED)
+            self.assertEqual(sum(v["near_limit"] for v in man["counts_by_hn_kind_x_near_limit"].values()), 120)
+
+    def test_hn_prompt_length_and_format(self):
+        for it in self.hn:
+            self.assertLessEqual(sum(len(m["content"]) for m in it["prompt"]), gen.MAX_PROMPT_CHARS, it["id"])
+            self.assertEqual(it["prompt"][0]["content"], gen.SYSTEM_PROMPT)
+
+    def test_committed_hardneg_file_matches_regeneration(self):
+        path = os.path.join(REPO_P1, "splits", "train_hardneg.jsonl")
+        mpath = os.path.join(REPO_P1, "splits", "hardneg_manifest.json")
+        if not os.path.exists(path):
+            self.skipTest("train_hardneg.jsonl not generated yet")
+        with open(mpath, encoding="utf-8") as f:
+            man = json.load(f)
+        self.assertEqual(man["sha256"]["train_hardneg.jsonl"], sha(path))
+        with tempfile.TemporaryDirectory() as t:
+            p, _ = gen.generate_hard_negatives(man["master_seed"], man["hn_seed"], man["n_items"], t)
+            self.assertEqual(sha(p), sha(path))
+            self.assertEqual(sha(os.path.join(t, "hardneg_manifest.json")), sha(mpath))
 
     # -- the key test ------------------------------------------------------
     def _check_item_from_text(self, it):
@@ -351,7 +519,7 @@ class GeneratorTests(unittest.TestCase):
         for it in self.hn:
             self._check_item_from_text(it)
             n += 1
-        self.assertEqual(n, 2300 + 120)
+        self.assertEqual(n, 2300 + 240)
 
     def test_generator_rule_matches_text_parser(self):
         for s in gen.SPLITS:

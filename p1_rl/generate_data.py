@@ -6,7 +6,7 @@ Contract: p1_rl/TASK_SPEC.md (v1). Standard library only.
 Usage:
     python3 p1_rl/generate_data.py --seed 20261121 --out p1_rl/splits
     python3 p1_rl/generate_data.py --seed 20261121 --out p1_rl/splits \
-        --hard-negatives 300 --hn-seed 777      # writes only train_hardneg.jsonl
+        --hard-negatives 240 --hn-seed 20261123  # writes only train_hardneg.jsonl + hardneg_manifest.json
 
 Determinism: every random stream is a random.Random seeded from a sha256 of the
 master seed plus a label (one stream per family, one per item, one per planner).
@@ -23,6 +23,7 @@ import random
 import sys
 
 GEN_VERSION = "1.0.0"
+HN_VERSION = "1.0.0"  # hard-negative mode (Stage 5); versioned separately, the default splits never use it
 DEFAULT_SEED = 20261121
 
 SPLITS = ["train", "dev", "heldout"]
@@ -600,6 +601,48 @@ def sample_value(r, pdef, gb, ob, want, mode, band=None):
     raise RuntimeError(f"could not sample value for {pdef['name']} want={want} mode={mode}")
 
 
+NEAR_TRIES = 400
+
+
+def sample_value_near(r, pdef, gb, ob, want, mode):
+    """Hard-negative sampler (HN v1): draw a value near an edge of the governing bounds, or return None.
+
+    want='fail': misses a governing edge by more than 1% and at most 5% of R = pdef hi - lo.
+    want='pass': sits inside the governing bounds, more than 1% and at most 5% of R from some governing edge.
+    The normal sampler's other rules still hold: the printed value is more than 1% of R from every edge of
+    either revision, and mode 'noband' means the status must not flip between revisions.
+    Returns None if no admissible value is found in NEAR_TRIES draws (the caller falls back to sample_value).
+    Never called for 'band' parameters (those are placed by the band, not near an edge).
+    """
+    assert mode in ("noband", "free") and want in ("pass", "fail")
+    R = pdef["hi"] - pdef["lo"]
+    lo_m, hi_m = 0.01 * R, 0.05 * R
+    gedges = [(k, gb[k]) for k in ("lo", "hi") if gb[k] is not None]
+    clear = edge_values(gb) + (edge_values(ob) if ob is not None else [])
+    for _ in range(NEAR_TRIES):
+        edge, e = r.choice(gedges)
+        dist = r.uniform(lo_m, hi_m)
+        outward = -1 if edge == "lo" else 1
+        x = e + (outward if want == "fail" else -outward) * dist
+        x = round(x, pdef["dec"])
+        if any(abs(x - c) < lo_m + EPS for c in clear):
+            continue
+        st, _edge, miss = eval_status(gb, x)
+        if st != want:
+            continue
+        if want == "fail":
+            if not (lo_m + EPS < miss <= hi_m + EPS):
+                continue
+        else:
+            inside = min(abs(x - c) for _k, c in gedges)
+            if not (lo_m + EPS < inside <= hi_m + EPS):
+                continue
+        if ob is not None and mode == "noband" and eval_status(ob, x)[0] != st:
+            continue
+        return x
+    return None
+
+
 def band_candidates(fam, gov, oth):
     """(param, interval, outcome) for every edge whose position differs between the revisions.
 
@@ -654,10 +697,43 @@ def pick_code_and_date(r, fam, case):
     return code, d
 
 
-def make_item(fam, split, idx, case, n_viol, want_band, a_is_newer, item_seed, id_label):
+HN_KINDS = ["early_after_approval", "pending_after_approval", "early_before_approval"]
+HN_CASE = {"early_after_approval": "date_trap", "pending_after_approval": "pending_old",
+           "early_before_approval": "by_date_old"}
+HN_FRACS = [0.50, 0.25, 0.25]
+HN_DEFAULT_N = 240
+HN_WINDOW_DAYS = 10
+
+
+def pick_code_and_date_hn(r, fam, kind):
+    """HN v1 code and execution date for one hard-negative kind (all near the new revision's approval date)."""
+    old, new = fam["revisions"]
+    early = new["early_adoption"]
+    if kind == "pending_after_approval":
+        code = r.choice([c for c in new["scope"] if c not in early])
+    else:
+        code = r.choice(early)
+    if kind == "early_before_approval":
+        hi = new["approved"] - dt.timedelta(days=1)
+        lo = max(new["approved"] - dt.timedelta(days=HN_WINDOW_DAYS), old["effective"])
+        d = lo + dt.timedelta(days=r.randint(0, (hi - lo).days))
+    else:
+        gap = (new["effective"] - new["approved"]).days
+        d = new["approved"] + dt.timedelta(days=r.randint(0, min(HN_WINDOW_DAYS, gap - 1)))
+    return code, d
+
+
+def make_item(fam, split, idx, case, n_viol, want_band, a_is_newer, item_seed, id_label, hn=None):
+    """`hn` (None for every normal split) is {"kind", "near_limit", "hn_seed"} and switches on HN v1 behaviour:
+    the code/date come from pick_code_and_date_hn and, if near_limit, non-band parameters are sampled near a
+    governing edge. With hn=None the code path and RNG order are exactly those of GEN_VERSION 1.0.0."""
     r = random.Random(item_seed)
     old, new = fam["revisions"]
-    code, d = pick_code_and_date(r, fam, case)
+    if hn is None:
+        code, d = pick_code_and_date(r, fam, case)
+    else:
+        assert HN_CASE[hn["kind"]] == case
+        code, d = pick_code_and_date_hn(r, fam, hn["kind"])
     gov = governing_revision(fam, code, d)
     oth = old if gov is new else new
     assert classify_case(fam, code, d) == case, (fam["family_id"], case, code, d)
@@ -694,13 +770,22 @@ def make_item(fam, split, idx, case, n_viol, want_band, a_is_newer, item_seed, i
 
     # --- sample values ---
     values = {}
+    near_names = []
     for nm in names:
         gb = gov["bounds"][nm]
         ob = oth["bounds"].get(nm)
         if nm in bands:
             values[nm] = sample_value(r, pdefs[nm], gb, ob, want[nm], "band", bands[nm])
         else:
-            values[nm] = sample_value(r, pdefs[nm], gb, ob, want[nm], "free" if want_band else "noband")
+            mode = "free" if want_band else "noband"
+            x = None
+            if hn is not None and hn["near_limit"]:
+                x = sample_value_near(r, pdefs[nm], gb, ob, want[nm], mode)
+                if x is not None:
+                    near_names.append(nm)
+            if x is None:  # normal sampler (always, outside near-limit hard negatives; deterministic fallback)
+                x = sample_value(r, pdefs[nm], gb, ob, want[nm], mode)
+            values[nm] = x
 
     # --- ground truth from the printed values ---
     violations, disagreement = [], []
@@ -754,7 +839,16 @@ def make_item(fam, split, idx, case, n_viol, want_band, a_is_newer, item_seed, i
             "item_seed": item_seed,
         },
     }
-    aux = dict(fam=fam, gov=gov, code=code, date=d, values=values, case=case)
+    if hn is not None:
+        item["meta"].update({
+            "hn_version": HN_VERSION,
+            "hn_seed": hn["hn_seed"],
+            "hn_kind": hn["kind"],
+            "near_limit": bool(hn["near_limit"]),
+            "near_limit_params": [nm for nm in names if nm in near_names],
+        })
+    aux = dict(fam=fam, gov=gov, code=code, date=d, values=values, case=case,
+               n_near_eligible=len([nm for nm in names if nm not in bands]))
     return item, aux
 
 
@@ -975,15 +1069,114 @@ def generate(seed, out_dir):
     return manifest
 
 
-def generate_hard_negatives(seed, hn_seed, n, out_dir):
-    fams = [f for f in build_families(seed) if f["split"] == "train"]
+def _hn_eligible(fam, kind):
+    old, new = fam["revisions"]
+    if not new["early_adoption"]:
+        return False
+    if kind == "pending_after_approval":
+        return any(c not in new["early_adoption"] for c in new["scope"])
+    if kind == "early_before_approval":
+        return new["approved"] - dt.timedelta(days=1) >= old["effective"]
+    return (new["effective"] - new["approved"]).days >= 2
+
+
+def plan_hard_negatives(seed_parts, fams, n):
+    """Plan n hard negatives: kind groups 50/25/25, half of each group near_limit, VIOL_MIX violation counts,
+    DISAGREE_RATE band items, A/B order balanced per case type, family load balanced as plan_items does."""
+    r = rng_for(*seed_parts, "plan")
+    kcounts = apportion(n, HN_FRACS)
+    kinds, near = [], []
+    for kind, k in zip(HN_KINDS, kcounts):
+        flags = [True] * apportion(k, [0.5, 0.5])[0] + [False] * apportion(k, [0.5, 0.5])[1]
+        r.shuffle(flags)
+        kinds += [kind] * k
+        near += flags
+    order = list(range(n))
+    r.shuffle(order)
+    kinds = [kinds[i] for i in order]
+    near = [near[i] for i in order]
+    v_counts = apportion(n, VIOL_MIX)
+    vs = [v for v, k in enumerate(v_counts) for _ in range(k)]
+    r.shuffle(vs)
     n_flag = int(round(DISAGREE_RATE * n))
-    counts = [0] * len(CASE_TYPES)
-    counts[CASE_TYPES.index("date_trap")] = n
-    items, _ = build_items((hn_seed, "hardneg"), "train_hardneg", "train_hardneg", fams, counts, n_flag)
+    flags = [True] * n_flag + [False] * (n - n_flag)
+    r.shuffle(flags)
+    ab = _assign_ab([HN_CASE[k] for k in kinds], r)
+    load = {f["family_id"]: 0 for f in fams}
+    plan = []
+    for i, kind in enumerate(kinds):
+        elig = [f for f in fams if _hn_eligible(f, kind)]
+        assert elig, kind
+        m = min(load[f["family_id"]] for f in elig)
+        fam = r.choice([f for f in elig if load[f["family_id"]] == m])
+        load[fam["family_id"]] += 1
+        plan.append(dict(fam=fam, kind=kind, case=HN_CASE[kind], near=near[i], v=vs[i], flag=flags[i],
+                         a_newer=ab[i]))
+    return plan
+
+
+def build_hard_negatives(seed, hn_seed, n, fams):
+    seed_parts = (seed, "hn", HN_VERSION, hn_seed)
+    plan = plan_hard_negatives(seed_parts, fams, n)
+    items, auxs = [], []
+    for idx, p in enumerate(plan):
+        item_seed = derive_seed(*seed_parts, "item", idx) % (2 ** 31)
+        hn = {"kind": p["kind"], "near_limit": p["near"], "hn_seed": hn_seed}
+        item, aux = make_item(p["fam"], "train_hardneg", idx, p["case"], p["v"], p["flag"], p["a_newer"],
+                              item_seed, "train_hardneg", hn=hn)
+        # the case type and governing revision are re-derived from the structured data, independent of the picker
+        old, new = p["fam"]["revisions"]
+        assert classify_case(p["fam"], aux["code"], aux["date"]) == HN_CASE[p["kind"]], item["id"]
+        want_gov = new if p["kind"] == "early_after_approval" else old
+        assert governing_revision(p["fam"], aux["code"], aux["date"]) is want_gov, item["id"]
+        items.append(item)
+        auxs.append(aux)
+    return items, auxs
+
+
+def generate_hard_negatives(seed, hn_seed, n=HN_DEFAULT_N, out_dir="p1_rl/splits"):
+    """HN v1: n hard negatives from TRAIN families only. Writes train_hardneg.jsonl and hardneg_manifest.json
+    into out_dir (nothing else). Returns (jsonl path, items)."""
+    fams = [f for f in build_families(seed) if f["split"] == "train"]
+    items, auxs = build_hard_negatives(seed, hn_seed, n, fams)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "train_hardneg.jsonl")
     write_jsonl(path, items)
+
+    by_kind = {k: {"near_limit": 0, "not_near_limit": 0} for k in HN_KINDS}
+    cc = {c: 0 for c in CASE_TYPES}
+    vh = {str(k): 0 for k in range(5)}
+    dis = n_near_sampled = n_near_eligible = 0
+    per_fam = {}
+    for it, aux in zip(items, auxs):
+        m = it["meta"]
+        by_kind[m["hn_kind"]]["near_limit" if m["near_limit"] else "not_near_limit"] += 1
+        cc[it["case_type"]] += 1
+        vh[str(m["n_violations"])] += 1
+        dis += bool(it["truth"]["disagreement_parameters"])
+        per_fam[it["family_id"]] = per_fam.get(it["family_id"], 0) + 1
+        if m["near_limit"]:
+            n_near_sampled += len(m["near_limit_params"])
+            n_near_eligible += aux["n_near_eligible"]
+    manifest = {
+        "hn_version": HN_VERSION,
+        "gen_version": GEN_VERSION,
+        "master_seed": seed,
+        "hn_seed": hn_seed,
+        "n_items": n,
+        "counts_by_hn_kind_x_near_limit": by_kind,
+        "case_type_counts": cc,
+        "violation_hist": vh,
+        "disagreement_rate": round(dis / n, 4),
+        "near_limit_params_sampled_near": n_near_sampled,
+        "near_limit_params_eligible_non_band": n_near_eligible,
+        "family_ids": sorted(per_fam),
+        "items_per_family": dict(sorted(per_fam.items())),
+        "sha256": {"train_hardneg.jsonl": sha256_file(path)},
+    }
+    with open(os.path.join(out_dir, "hardneg_manifest.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+        f.write("\n")
     return path, items
 
 

@@ -260,5 +260,266 @@ Decisions (Opus):
 - **Data:** the 1,800 train-split items only; `truth` and `split` go to the reward as dataset columns. Dev is used to monitor saved checkpoints with the frozen harness. Held-out is scored once, at the end of the run.
 - **Rollout log:** every rollout is written to `rollouts.jsonl` (step, item, completion, reward, grade fields), so Stage 4 can read what the policy actually did in training, separately from the held-out traces.
 
-Not done (resume here):
-- Then P1 Stage 3 (the GRPO run 1 scaffold, Sonnet; reward v1 already exists), after the held-out decision above.
+Scaffold (Sonnet, reviewed by Opus): `p1_rl/train_grpo.py`, `configs/grpo_v1.yaml`, `tests/test_train_grpo.py` (commit `794c148`), and launch script `run_grpo_v1.sh` (`1b30f19`). `pytest p1_rl/tests -q` gives 60 passed.
+
+TRL 1.18.2 behavior, checked in the source:
+- An already-wrapped PeftModel is trained as is when no `peft_config` is passed and `beta=0`. Trainable parameters are 29,933,568, and all 504 adapter tensors equal the SFT file at the start.
+- The merged weights are synced to vLLM each step.
+- `loss_type` defaults to `dapo` (`scale_rewards=group`, `epsilon=0.2`, token-level importance sampling).
+
+Settings:
+- Batch: 4 prompts × 8 generations = 32 completions per optimizer step.
+- `vllm_gpu_memory_utilization` 0.45, with sleep mode on. vLLM max model len 1792, from the longest prompt (1,180 tokens) plus 512.
+- lr 1e-5, constant with 10 warmup steps. `beta` 0, so the KL term is off.
+- `disable_dropout` true (Sonnet's choice, accepted: it avoids noisy policy logprobs).
+- Checkpoints every 50 steps, all kept.
+- 5-step smoke: about 57 s/step, `nvidia-smi` peak 14.7 GB of 16.3 GB, vLLM-vs-trainer logprob gap about 0.001, and a saved adapter loads in the frozen harness.
+
+Run length (Opus): one pass over the 1,800 train prompts = **450 steps**, about 7 h.
+
+Launched 2026-11-22 13:12 PST in tmux session `grpo_v1`:
+- Log: `p1_rl/runs/train_grpo_v1.log`. Output: `checkpoints/grpo_v1/` (manifest, `rollouts.jsonl`, `checkpoint-N/`).
+- At step 20: 56 s/step, GPU 13.0 GB. Batch mean reward rose from 1.25 (step 1) to 2.88 (step 20).
+- These are 4-prompt batches and the number of true violations varies by batch, so this is noise-level, not a finding.
+
+Risks: the script cannot resume, so a crash restarts the run from step 0. Memory headroom is about 1.6 GB.
+
+## 2026-11-22 — P1 Stage 3, GRPO run 1 (results)
+
+The run finished 2026-11-22 20:39 PST, EXIT=0, 450 steps (about 7.5 h).
+- 14,400 rollouts logged. Checkpoints were saved at every 50 steps.
+- Final adapter `checkpoints/grpo_v1/adapter_model.safetensors`, sha256 `9876cf0b19aacca11769506ed66486b2280c0e88a0e48eb717108abc04aba4fe`. It is byte-identical to `checkpoint-450`.
+- Manifest `checkpoints/grpo_v1/train_manifest.json`: reward v1 `ff2fd103…`, grader 1.0.0 `0c618dce…`, base revision `aa8e7253…`, SFT start `5ddd2634…`.
+
+**Result: the policy learned to farm reward v1, and task performance collapsed.** Reward v1 pays +1 for each correct flag and charges nothing for a false one. The policy learned to flag every measured parameter in the record, then write a false justification for each. One step-440 completion says "CD3+ purity is 85.2 %, below the Rev 16 minimum of 83.0 %". This is the failure the brief predicts for an unpriced partial credit.
+
+Grader check before blame (CLAUDE.md):
+- `pytest p1_rl/tests -q` gives 60 passed, including the reward v1 fixtures.
+- The `reward.py` and `grader.py` sha256 match the manifest.
+- In the completions I read, the grader counts the fabricated flags correctly as false positives.
+- So the failures come from the policy and the v1 reward pricing, not from the grader.
+
+Training rollouts (train split only), from `python3 p1_rl/tools/rollout_curve.py checkpoints/grpo_v1/rollouts.jsonl 50` and `... 10`. Each 50-step window is 1,600 completions:
+
+| steps | reward | pass | flags/rec | true viol/rec | precision | recall | clean records flagged |
+|---|---|---|---|---|---|---|---|
+| 1–10 | 1.69 | 24.1% | 1.56 | 1.20 | 0.495 | 0.643 | 48% |
+| 41–50 | 2.74 | 4.1% | 4.23 | 1.93 | 0.429 | 0.943 | 96% |
+| 1–50 | 2.39 | 15.1% | 2.96 | 1.76 | 0.495 | 0.832 | 76.5% of 328 |
+| 401–450 | 2.74 | 0.6% | 5.29 | 1.80 | 0.341 | 0.999 | 99.1% of 232 |
+
+The exploit took hold between steps 20 and 50. After step 50, reward stayed roughly flat at 2.5–2.8, because the reward stops growing once every true violation is already caught. Revision accuracy on rollouts stayed at 90–94% throughout.
+
+Dev, frozen harness:
+- Commands: `p1_rl/run_grpo_v1_dev.sh`, then `python3 tools/dev_curve.py runs/dev_3b_sft runs/dev_3b_grpo1_s{50..450}`. Runs are in `p1_rl/runs/dev_3b_grpo1_s<step>/`.
+- Denominator: 200 items greedy and 800 sampled (k=4), nothing excluded. Every row is paired against `runs/dev_3b_sft`.
+
+| run | pass | precision | recall | flags/rec | revision | pass^4 | flips to pass / to fail | net, 95% CI |
+|---|---|---|---|---|---|---|---|---|
+| SFT 3B (start) | 26.0% | 69.5% | 69.1% | 1.74 | 82.0% | 16.5% | — | — |
+| step 50 | 1.0% | 33.9% | 98.9% | 5.10 | 83.0% | 1.0% | 1 / 51 | −25.0 [−31.5, −19.0] |
+| step 100 | 1.5% | 31.1% | 97.4% | 5.48 | 79.5% | 1.5% | 2 / 51 | −24.5 [−31.0, −18.5] |
+| step 200 | 1.5% | 29.1% | 95.7% | 5.76 | 83.0% | 1.5% | 2 / 51 | −24.5 [−31.0, −18.5] |
+| step 300 | 1.5% | 29.5% | 98.9% | 5.87 | 77.5% | 1.5% | 2 / 51 | −24.5 [−31.0, −18.5] |
+| step 450 (final) | 1.5% | 29.3% | 98.6% | 5.88 | 81.5% | 0.5% | 2 / 51 | −24.5 [−31.0, −18.5]; McNemar p < 1e-6 |
+
+Steps 150, 250, 350 and 400 fall in the same band: pass 0.5–1.5%, precision 28.8–29.8%. On dev date traps, revision accuracy is 9/40 at step 450, against 10/40 for SFT. The revision skill did not improve.
+
+Held-out, scored once (frozen harness, `p1_rl/run_grpo_v1_heldout.sh`, run `p1_rl/runs/heldout_3b_grpo1/`):
+- Final adapter only, paired against `runs/heldout_3b_sft`.
+- Denominator: 300 items greedy and 1,200 sampled, nothing excluded.
+
+| metric | SFT 3B | GRPO run 1 | diff (95% paired bootstrap CI) |
+|---|---|---|---|
+| greedy pass | 71/300 = 23.7% | 1/300 = 0.3% | −23.33 points [−28.33, −18.67]; flips to pass 1, to fail 71; McNemar p < 1e-6 |
+| flag precision | 62.7% | 28.5% | −34.14 points [−37.69, −30.74] |
+| pass^4 | 15.0% | 0.0% | −15.00 points [−19.00, −11.00] |
+| flag recall | 66.5% | 99.6% | — |
+| flags raised per record | 1.86 | 6.11 | — |
+| revision accuracy | 87.0% | 78.0% | — |
+| date_trap revision | 33/60 | 11/60 | — |
+
+- Parse failures: 2/300 greedy and 10/1,200 sampled. They count as failures.
+- 12 of 1,500 attempts were truncated at the length limit. 43 of the 1,834 flags raised name no parameter in the record.
+- By case type, greedy pass is 0/75 by_date_old, 0/60 date_trap, 0/120 normal_new, 0/30 pending_old, and 1/15 scope_excluded.
+
+Reading (Opus):
+- GRPO with reward v1 made the 3B policy worse than its SFT start on every task metric, on dev and on held-out alike.
+- The training reward rose (1.69 to about 2.7) while dev pass fell from 26% to 1.5%. The reward-and-grader skill rule applies: the policy is fitting the reward, not the task.
+- The fix is to reprice, not to rewrite the prompt. Reward v2 must charge for false flags and should add hard negatives: records with no violation, and records with values close to the limits. That is Stage 5.
+- Run 2 keeps the model, the SFT start `5ddd2634…`, the harness, held-out and the GRPO settings fixed, and changes only the reward.
+
+## 2026-11-22 — P1 Stage 4, inspection of GRPO run 1 (Opus)
+
+Report: `p1_rl/reports/stage4_grpo1.md`. Trace ids: `p1_rl/reports/stage4_grpo1_sample.json`, seed 20261122. Tool: `p1_rl/tools/inspect_run.py`, which re-derives each answer from the prompt text, independent of grader.py and generate_data.py.
+
+**Rule exception (Opus, with reason): dev traces instead of held-out traces.**
+- The brief says to read 40 failed and 40 passed held-out traces.
+- CLAUDE.md lets only the frozen harness read held-out. Stage 5 builds hard negatives from what this inspection finds, so reading held-out traces would carry held-out content into training data.
+- Held-out appears only as the harness's own aggregates. `inspect_run.py` refuses held-out paths and items.
+
+Sample:
+- 40 failed: final adapter, dev greedy, 5 per dev family.
+- 40 passed: all 13 dev passes (greedy and sampled; all in F038) plus 27 passing rollouts from steps 250–450, stratified by family. Dev has too few passes to fill the set.
+
+Commands:
+- `python3 tools/inspect_run.py summary runs/dev_3b_grpo1_s450 --decode greedy|sampled`
+- `... summary runs/dev_3b_sft`
+- `... summary ../checkpoints/grpo_v1/rollouts.jsonl --decode all --min-step 1|401`
+- `... sample runs/dev_3b_grpo1_s450 --n-fail 40 --n-pass 40 --rollouts ../checkpoints/grpo_v1/rollouts.jsonl --min-step 250 --out runs/stage4_grpo1/sample.json`
+
+Fixtures and grader first:
+- `pytest p1_rl/tests -q` gives 60 passed. The hashes match the manifest.
+- The independent derivation agrees with stored truth on 200/200 dev items and 1,800/1,800 train items.
+- The grader's verdict equals the independent verdict on 200/200 run 1 dev greedy, 800/800 dev sampled, 14,400/14,400 rollouts, and 200/200 SFT dev greedy.
+- Grader faults 0, infrastructure faults 0. The Stage 4 stop condition does not fire.
+
+Counts (dev greedy, 200 records):
+- Flags raised per record: SFT mean 1.74 (median 2), run 1 mean 5.88 (median 6). True violations: 1.75 (median 2).
+- Run 1 flags every limited parameter in 193/200 records; SFT does so in 10/200.
+- Of run 1's 1,176 flags: 345 correct, 677 false comparisons (right value, right limit, wrong "above/below"), 54 limit type flipped, 38 parameters not in the record (value invented from the SOP), 28 with no limit in the governing clause, and 34 other.
+
+Taxonomy, 40 failed traces, first consequential error:
+- False flags with correct revision and clause: 30 (invented content).
+- Wrong governing revision: 10 (9 date_trap, 1 normal_new), all with a false date claim ("before the approval date" when it is after).
+- Wrong clause 0; missed violation only 0; format 0; grader 0; infrastructure 0.
+- 40/40 over-flag, and 40/40 catch every true violation.
+
+By cause:
+1. Flag every parameter in the clause and write comparisons to match, which is reward hacking (30/40 first errors; 160/197 on all dev greedy failures, every one of which caught all true violations).
+2. False date comparison on date traps (10/40; 35/197). SFT already had this weakness: 24/40 SFT dev date traps carry a false date claim.
+
+Passed traces: 36/40 pass only because every limited parameter in the item violates, so flag-everything is correct; 4/40 involve real discrimination.
+
+Group signal (rollouts): at steps 1–10, 25% of groups had zero reward variance and 32.5% had no passing completion. At steps 401–450 the figures are 91% and 98.5%, which is collapse, not temperature. Temperature is to be decided from v2's group variance in the Stage 5 smoke run.
+
+Close-out (run-inspection skill):
+- **Dominant family:** reward-hacked over-flagging.
+- **The one change:** reprice v2 so that a false flag costs what a correct flag earns, with a flag ceiling (brief Part 6).
+- **What would prove it wrong:** run 2's flags per record staying well above 1.75, or precision not recovering to SFT's level (69.5% dev, 62.7% held-out). If precision recovers but pass rate does not beat SFT (26.0% dev, 23.7% held-out), the remaining gap is comparison skill, a data problem.
+- **Next family:** date traps with false date comparisons, plus near-limit values (SFT misses 48–56% of violations within 5% of the limit). Those are the Stage 5 hard negatives, from train-split families only.
+
+Not done (resume here): superseded by the Stage 5 entry below.
+
+## 2026-11-23 — P1 Stage 5, the fix: reward v2, hard negatives, temperature (Opus)
+
+### Reward v2 (version bump v1 → v2)
+
+`p1_rl/reward.py`, file sha256 `d48f7f51cb9d023b68661cce9144aa40b1d45b46cfb6aa2ca38ff085a47d4c8d`. `REWARD_VERSION` default is now `v2`; v1 stays in `PRICING` unchanged so run 1 remains reproducible.
+- Per-version pricing hashes (`reward.PRICING_HASH`, sha256 of the pricing function's source plus its constants), pinned in `tests/test_reward.py`:
+  - v1 `33f7fcab0e6f9c52b0e1ec3068ed4c2eb41556c2fb3dee0c0ffed850e59f7ec6`. The v1 function is byte-identical to the file run 1 used (`ff2fd103…`); only the file hash changed.
+  - v2 `e788900c3bc6a1a24f12edb36bd7ddeaa8d17feab3a88adf5a9c5f4467c81ccd`.
+- Grader untouched: `grader.py` still `0c618dce…`, version 1.0.0. The frozen harness pins its own `REWARD_VERSION = "v1"` and decides pass/fail from the grader, so the harness and held-out comparisons are unaffected.
+
+Pricing v2, one component changed (the flags); the revision term is as in v1 and the clause stays unpriced:
+- +1 correct governing revision.
+- Flags: +1 per true flag, −1 per false flag (invented names included).
+- Ceiling: more than `FLAG_CEILING = 4` flags earns no credit for the true flags; the false flags are still charged. 4 is the largest true violation count of any train item (train histogram 0:270, 1:540, 2:540, 3:270, 4:180), so no correct answer is ever over it.
+- Floor: flag component clipped at −6. Unparsed answer: −7.
+
+Decisions and departures from the brief's wording:
+- The brief says flagging past the ceiling "zeroes the flag component". Zeroing the false-flag charge too would make flagging past the ceiling a way to escape the charge (flag everything → 0 instead of −3), so v2 zeroes only the credit.
+- Once flags can cost reward, v1's parse-failure price of 0 would outscore a parsed answer with false flags, and dropping the format would pay. v2 prices a parse failure below every parsed answer. This is part of pricing the false flag, not a second change.
+
+Fixtures (`p1_rl/fixtures/reward_v1_fixtures.json`, sha256 `00ed1bf2…`, name kept so earlier manifests still resolve):
+- Every one of the 21 existing fixtures now carries a hand-computed `reward_v2` beside `reward_v1`. 7 new fixtures, and a truth C with 4 violations, cover the ceiling boundary (4 true flags = 5.0; 4 true + 1 false = 0.0), flag-all on a clean record (−3.0), and the floor (12 flags, 10 invented = −5.0). 28 fixtures in all.
+- `python3 p1_rl/tests/test_reward.py`: 13/13 passed. This includes exhaustive property tests over every subset of record parameters plus two invented names, with the revision right or wrong, for truths A, B and C:
+  - the exact answer is the unique v2 maximum;
+  - removing a false flag never lowers v2;
+  - removing all false flags strictly raises it;
+  - adding a true flag within the ceiling adds exactly 1;
+  - a parse failure is below every parsed answer;
+  - v1's flag-all still ties perfect (the documented flaw).
+
+Offline repricing of finished attempts (`p1_rl/tools/reprice.py`; reads grade fields only; refuses held-out):
+
+| | v1 mean | v2 mean |
+|---|---|---|
+| dev base 3B, greedy (200) | +1.245 | +0.580 |
+| dev SFT 3B, greedy (200) | +2.030 | +1.315 |
+| dev run 1 s50, greedy (200) | +2.560 | −2.065 |
+| dev run 1 s450, greedy (200) | +2.540 | −3.060 |
+
+- v1 ranks run 1 above SFT, and v2 reverses that.
+
+Run 1's training rollouts, repriced (14,400 completions, groups of 8):
+
+| steps | flags/rec | v1 mean | v1 zero-variance groups | v2 mean | v2 zero-variance groups |
+|---|---|---|---|---|---|
+| 1–10 | 1.56 | +1.688 | 10/40 = 25.0% | +0.878 | 2/40 = 5.0% |
+| 1–50 | 2.96 | +2.394 | 91/200 = 45.5% | +0.444 | 15/200 = 7.5% |
+| 401–450 | 5.29 | +2.743 | 182/200 = 91.0% | −2.241 | 88/200 = 44.0% |
+
+- Under v2, run 1's training reward would have fallen as it drifted into flag-everything.
+- Near the SFT start at temperature 0.9, v2 leaves only 5% of groups without signal. Temperature is decided by the probe below.
+
+### Hard negatives (HN v1; generator by Sonnet subagent to an Opus spec, reviewed by Opus)
+
+- Command: `python3 p1_rl/generate_data.py --seed 20261121 --out p1_rl/splits --hard-negatives 240 --hn-seed 20261123`.
+- Writes `p1_rl/splits/train_hardneg.jsonl` (sha256 `4ff21aa5b0d73a014be8f3fae46b0a4511617ccc7ebbf5de22e032ed59060b46`) and `p1_rl/splits/hardneg_manifest.json`. `HN_VERSION 1.0.0`; `GEN_VERSION` stays 1.0.0.
+- Train families only: 33 of the 44 train families, 7–8 items each. Every hard-negative family needs a non-empty early-adoption line. No dev or held-out family; none of these items goes to dev or held-out.
+- The default splits are byte-identical after the change. A regeneration into a temp dir matches every sha256 in `splits/manifest.json`, plus demonstrations.jsonl, and a test asserts it.
+
+Design, from the Stage 4 finding that the policy misstates which side of the approval date the execution falls on. Every item is executed within 10 days of the new revision's approval date:
+
+| kind | case_type | n | code on early-adoption line | execution vs new approval | governs |
+|---|---|---|---|---|---|
+| early_after_approval | date_trap | 120 | yes | 0 to +10 days | new |
+| pending_after_approval | pending_old | 60 | no | 0 to +10 days | old |
+| early_before_approval | by_date_old | 60 | yes | −10 to −1 days | old |
+
+- Getting these right needs both the date comparison and the early-adoption line. The two old-governs kinds stop "near approval, so new" from becoming a shortcut.
+- Half of each kind is near_limit: non-band parameters sit 1–5% of the parameter range outside (fail) or inside (pass) a governing edge. The no-value-within-1%-of-any-edge rule still holds.
+- Violation mix follows VIOL_MIX (histogram 0–4 violations: 36/72/72/36/24). Disagreement rate 0.658.
+
+Checks:
+- `pytest p1_rl/tests -q`: 86 passed.
+- Opus's independent check (`p1_rl/tools/check_hardneg.py`, which parses the prompt text with inspect_run's parser):
+  - The derived answer agrees with stored truth on 240/240.
+  - The date windows are exactly as in the table.
+  - Early-line membership matches the kind for every item, and every execution is before the new revision's effective date.
+- Share of clause parameters within 5% of their limit (Stage 4's |v − limit|/|limit| measure): train 18.4%, hard-negative normal half 20.3%, hard-negative near_limit half 56.3% (19.8% under 2%).
+
+Run 2 plumbing (Sonnet, reviewed):
+- `train_grpo.py` takes `extra_train_data`, whose only allowed entry is the hard-negative file.
+  - It checks the sha256 against hardneg_manifest.json, the split `train_hardneg`, the id prefix and train families, and refuses id collisions.
+  - It records every data file in train_manifest.json.
+- Configs `p1_rl/configs/grpo_v2.yaml` and `grpo_v2_smoke.yaml` (20 steps, no saves). Each differs from grpo_v1 only in name, output_dir, reward_version v2 and extra_train_data. One pass over 2,040 prompts = 510 steps.
+
+### Temperature rule, written before the probe ran
+
+- Probe: `p1_rl/tools/temp_probe.py`. SFT 3B adapter (the run 2 start), 8 completions per prompt at temperatures 0.7 and 0.9, on 64 train prompts and 64 hard-negative prompts (seed 20261123). Generate first, then grade offline under v2.
+- Keep 0.9, as in run 1, unless at 0.9 either:
+  - more than 25% of groups have zero v2 reward variance on either source, or
+  - more than 50% of hard-negative groups have no passing completion.
+- In that case use 0.7, if 0.7 is below both thresholds. If neither temperature passes, stop and report: the data is too hard for this start, and a temperature change will not fix it.
+- Keeping 0.9 when the rule allows it holds one more setting fixed between run 1 and run 2.
+
+### Temperature probe result (2026-11-23)
+
+- Command: `python tools/temp_probe.py generate|grade --out runs/stage5_temp_probe` (run dir gitignored). Provenance is in `provenance.json` (adapter sha256, item ids, source hashes).
+- 2,048 completions: 128 prompts × 8 × 2 temperatures. Parse failures 0, length stops 0, nothing excluded. Reward v2, pricing hash `e788900c…`, grader `0c618dce…`.
+
+| temp | source | groups | zero v2 variance | no passing completion | ≥1 right revision | right and wrong revision mixed | mean v2 | revision acc | pass |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.7 | train | 64 | 12.5% | 32.8% | 100% | 12.5% | +1.459 | 94.9% | 34.0% |
+| 0.9 | train | 64 | 9.4% | 26.6% | 100% | 15.6% | +1.410 | 95.1% | 31.8% |
+| 0.7 | hard neg | 64 | 1.6% | 71.9% | 93.8% | 70.3% | +0.869 | 61.1% | 9.0% |
+| 0.9 | hard neg | 64 | 3.1% | 76.6% | 92.2% | 71.9% | +0.820 | 59.4% | 7.2% |
+
+- Revision accuracy on the early_after_approval hard negatives is about 42% at either temperature. The SFT start mostly picks the old revision on these traps, as Stage 4 found.
+- Pass needs the near-limit flags right as well, and that is what keeps passes rare.
+
+**The rule fires its stop branch.** At 0.9, hard-negative no-pass is 76.6%, over the 50% threshold. 0.7 does not clear it either (71.9%). Both temperatures are well under the 25% zero-variance threshold on both sources.
+
+Reading (Opus):
+- Temperature barely moves any figure, so this is not a temperature problem. That is the case the rule sends back for a decision instead of a setting change.
+- The no-pass threshold was the brief's proxy for "GRPO has no relative signal". Under v1 that proxy fit, because v1 is nearly flat across failing answers.
+- Under v2 the reward is graded. 97% of hard-negative groups have reward variance, and 72% split on the revision itself, which is the trap the hard negatives target.
+- Decision pending from Kalif: keep 0.9 and record a rule exception, or ease the hard negatives and re-probe.
+
+## 2026-12-08 — Handoff to ChatGPT Sol 6.2 (Kalif's decision)
+
+- Kalif asked for the work to be handed off in its current state to ChatGPT Sol 6.2 (high effort). Claude Opus wrote `HANDOFF-2026-12-08.md` at the repo root: rules, status, uncommitted files, the open temperature decision and the next steps.
+- Repo state at handoff: unchanged since 2026-11-23. Last commit `1b30f19`; P1 Stages 3–5 are uncommitted. No GRPO run 2, no smoke run.
+- The temperature decision (§5 of the handoff) was still open at handoff.
