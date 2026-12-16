@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" width="880" height="330" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Pass rate by type of record</title><desc id="d">Run 2 gains on records where the newer revision governs and loses where the older one governs</desc>
+<rect width="880" height="330" rx="10" fill="#ffffff"/>
+<text x="28.0" y="36.0" font-size="18" fill="#191919" text-anchor="start" font-weight="600">Run 2's gains come only where the newer revision governs</text>
+<text x="28.0" y="58.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Held-out pass rate by type of record</text>
+<circle cx="33.0" cy="82.0" r="5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="44.0" y="86.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">SFT</text>
+<circle cx="89.9" cy="82.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="100.9" y="86.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">RL run 2</text>
+<line x1="330.0" y1="102.0" x2="330.0" y2="298.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="330.0" y="317.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0%</text>
+<line x1="410.0" y1="102.0" x2="410.0" y2="298.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="410.0" y="317.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">10%</text>
+<line x1="490.0" y1="102.0" x2="490.0" y2="298.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="490.0" y="317.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">20%</text>
+<line x1="570.0" y1="102.0" x2="570.0" y2="298.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="570.0" y="317.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">30%</text>
+<line x1="650.0" y1="102.0" x2="650.0" y2="298.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="650.0" y="317.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">40%</text>
+<line x1="730.0" y1="102.0" x2="730.0" y2="298.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="730.0" y="317.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">50%</text>
+<text x="848.0" y="96.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">Passed</text>
+<text x="28.0" y="122.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Ordinary record</text>
+<text x="28.0" y="138.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">newer revision governs, 120 records</text>
+<line x1="536.7" y1="126.0" x2="676.7" y2="126.0" stroke="#c2c2c2" stroke-width="2"/>
+<circle cx="536.7" cy="126.0" r="6" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="676.7" cy="126.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="848.0" y="130.0" font-size="13" fill="#191919" text-anchor="end" font-weight="600">31 to 52</text>
+<text x="28.0" y="160.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Early adoption</text>
+<text x="28.0" y="176.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">newer revision governs, 60 records</text>
+<line x1="503.3" y1="164.0" x2="663.3" y2="164.0" stroke="#c2c2c2" stroke-width="2"/>
+<circle cx="503.3" cy="164.0" r="6" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="663.3" cy="164.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="848.0" y="168.0" font-size="13" fill="#191919" text-anchor="end" font-weight="600">13 to 25</text>
+<text x="28.0" y="198.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Before approval</text>
+<text x="28.0" y="214.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">older revision governs, 75 records</text>
+<line x1="511.3" y1="202.0" x2="447.3" y2="202.0" stroke="#c2c2c2" stroke-width="2"/>
+<circle cx="511.3" cy="202.0" r="6" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="447.3" cy="202.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="848.0" y="206.0" font-size="13" fill="#191919" text-anchor="end" font-weight="600">17 to 11</text>
+<text x="28.0" y="236.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Approved, not yet in force</text>
+<text x="28.0" y="252.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">older revision governs, 30 records</text>
+<line x1="516.7" y1="240.0" x2="330.0" y2="240.0" stroke="#c2c2c2" stroke-width="2"/>
+<circle cx="516.7" cy="240.0" r="6" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="330.0" cy="240.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="848.0" y="244.0" font-size="13" fill="#191919" text-anchor="end" font-weight="600">7 to 0</text>
+<text x="28.0" y="274.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Product moved out of scope</text>
+<text x="28.0" y="290.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">older revision governs, 15 records</text>
+<circle cx="490.0" cy="278.0" r="9" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="490.0" cy="278.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="848.0" y="282.0" font-size="13" fill="#191919" text-anchor="end" font-weight="600">3 to 3</text>
+</svg>

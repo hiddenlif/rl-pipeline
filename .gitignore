@@ -10,3 +10,6 @@ outputs/
 *.db-wal
 *.db-shm
 *.safetensors
+
+# Published adapters are tracked with Git LFS
+!weights/**/*.safetensors

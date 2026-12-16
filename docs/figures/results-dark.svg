@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" width="880" height="250" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Held-out results for four models</title><desc id="d">Records passed, false flags per record and violations caught, for the base model, SFT, RL run 1 and RL run 2</desc>
+<rect width="880" height="250" rx="10" fill="#191919"/>
+<text x="28.0" y="36.0" font-size="18" fill="#efefef" text-anchor="start" font-weight="600">Run 1 broke the model. Run 2 repaired it.</text>
+<text x="28.0" y="58.0" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="400">300 held-out records, one greedy answer each. The same four models in every panel.</text>
+<text x="108.0" y="121.0" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">Base model</text>
+<text x="108.0" y="153.0" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">SFT</text>
+<text x="108.0" y="185.0" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">RL run 1</text>
+<text x="108.0" y="217.0" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">RL run 2</text>
+<text x="120.0" y="92.0" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="600">Records passed, of 300</text>
+<line x1="120.0" y1="100.0" x2="120.0" y2="230.0" stroke="#474747" stroke-width="1"/>
+<path d="M120.0 107.0h64.4a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-64.4z" fill="#8c8c8c"/>
+<text x="195.4" y="121.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">36</text>
+<path d="M120.0 139.0h130.9a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-130.9z" fill="#00a888"/>
+<text x="261.9" y="153.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">71</text>
+<path d="M120.0 171.0h0.0a1.9 1.9 0 0 1 1.9 1.9v16.2a1.9 1.9 0 0 1 -1.9 1.9h-0.0z" fill="#e76624"/>
+<text x="128.9" y="185.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">1</text>
+<path d="M120.0 203.0h168.9a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-168.9z" fill="#338ced"/>
+<text x="299.9" y="217.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">91</text>
+<text x="374.0" y="92.0" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="600">False flags per record</text>
+<line x1="374.0" y1="100.0" x2="374.0" y2="230.0" stroke="#474747" stroke-width="1"/>
+<path d="M374.0 107.0h20.9a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-20.9z" fill="#8c8c8c"/>
+<text x="405.9" y="121.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">0.60</text>
+<path d="M374.0 139.0h24.6a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-24.6z" fill="#00a888"/>
+<text x="409.6" y="153.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">0.69</text>
+<path d="M374.0 171.0h176.5a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-176.5z" fill="#e76624"/>
+<text x="561.5" y="185.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">4.37</text>
+<path d="M374.0 203.0h2.6a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-2.6z" fill="#338ced"/>
+<text x="387.6" y="217.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">0.16</text>
+<text x="628.0" y="92.0" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="600">Violations caught, of 525</text>
+<line x1="628.0" y1="100.0" x2="628.0" y2="230.0" stroke="#474747" stroke-width="1"/>
+<path d="M628.0 107.0h67.3a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-67.3z" fill="#8c8c8c"/>
+<text x="706.3" y="121.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">197</text>
+<path d="M628.0 139.0h122.3a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-122.3z" fill="#00a888"/>
+<text x="761.3" y="153.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">349</text>
+<path d="M628.0 171.0h185.3a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-185.3z" fill="#e76624"/>
+<text x="824.3" y="185.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">523</text>
+<path d="M628.0 203.0h113.6a4.0 4.0 0 0 1 4.0 4.0v12.0a4.0 4.0 0 0 1 -4.0 4.0h-113.6z" fill="#338ced"/>
+<text x="752.6" y="217.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">325</text>
+</svg>

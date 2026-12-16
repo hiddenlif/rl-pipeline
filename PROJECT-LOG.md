@@ -685,3 +685,11 @@ Review (Opus):
 - `docs/STATUS-REPORT-2026-12-16.pdf` now covers both finished projects. It corrects the earlier version: the success threshold is 349/557, intervals resample SOP families, the 20 pool attempts were test jobs without the model, the generator and the answer-key check share one author, and the temperature rule change is stated.
 - Tests: `pytest p1_rl/tests -q` 103 passed, `pytest p2_pipeline/tests -q` 148 passed, 0 pipeline containers left.
 - Backup: `rl-pipeline-backup-2026-12-16-final.zip` in the Windows Downloads folder. It adds grpo_v2 (final and step 400) and the Stage 6 ledgers.
+
+## 2026-12-16 — Repository presentation
+
+- Kalif asked for everything on GitHub, presented like a lab's published study. Added a front page, six figures in light and dark plus a banner, section guides, a model card and a citation file.
+- `results/` holds run summaries, paired comparisons and training curves, copied by `p1_rl/tools/publish_results.py`. `p1_rl/tools/make_figures.py` draws every figure from those files.
+- `weights/` holds the four final adapters through Git LFS, with Qwen's license files and notice. The 3B license is non-commercial.
+- Raw answers stay out of Git, because they include held-out answers. They are in the backup zip.
+- The new SFT demonstrations are on hold at Kalif's request. Nothing for them has been written.

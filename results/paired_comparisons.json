@@ -1,0 +1,92 @@
+[
+ {
+  "a": "heldout_3b_base",
+  "b": "heldout_3b_sft",
+  "net_points": 11.67,
+  "ci95_by_family": [
+   4.67,
+   18.33
+  ],
+  "families_up_flat_down": [
+   10,
+   0,
+   2
+  ],
+  "both_pass": 12,
+  "gained": 59,
+  "lost": 24,
+  "both_fail": 205
+ },
+ {
+  "a": "heldout_3b_sft",
+  "b": "heldout_3b_grpo1",
+  "net_points": -23.33,
+  "ci95_by_family": [
+   -30.0,
+   -17.0
+  ],
+  "families_up_flat_down": [
+   0,
+   0,
+   12
+  ],
+  "both_pass": 0,
+  "gained": 1,
+  "lost": 71,
+  "both_fail": 228
+ },
+ {
+  "a": "heldout_3b_sft",
+  "b": "heldout_3b_grpo2",
+  "net_points": 6.67,
+  "ci95_by_family": [
+   0.0,
+   13.33
+  ],
+  "families_up_flat_down": [
+   7,
+   1,
+   4
+  ],
+  "both_pass": 39,
+  "gained": 52,
+  "lost": 32,
+  "both_fail": 177
+ },
+ {
+  "a": "heldout_3b_grpo1",
+  "b": "heldout_3b_grpo2",
+  "net_points": 30.0,
+  "ci95_by_family": [
+   25.33,
+   34.67
+  ],
+  "families_up_flat_down": [
+   12,
+   0,
+   0
+  ],
+  "both_pass": 0,
+  "gained": 91,
+  "lost": 1,
+  "both_fail": 208
+ },
+ {
+  "a": "heldout_7b_base_nf4",
+  "b": "heldout_7b_sft_nf4",
+  "net_points": 42.0,
+  "ci95_by_family": [
+   37.0,
+   47.0
+  ],
+  "families_up_flat_down": [
+   12,
+   0,
+   0
+  ],
+  "both_pass": 13,
+  "gained": 132,
+  "lost": 6,
+  "both_fail": 149
+ }
+]

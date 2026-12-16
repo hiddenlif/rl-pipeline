@@ -1,0 +1,4 @@
+Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+Built with Qwen. The adapters in sft_3b, grpo_v1 and grpo_v2 are modifications of Qwen2.5-3B-Instruct made by
+fine-tuning. The adapter in sft_7b is a modification of Qwen2.5-7B-Instruct, licensed under Apache 2.0.

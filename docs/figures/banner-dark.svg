@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Breaking and repairing a reward</title><desc id="d">A reinforcement learning study on a verifiable document-review task, by Kalif Shear. Two lines show the pass rate of RL run 1 falling and RL run 2 rising.</desc>
+<rect width="1280" height="340" rx="10" fill="#0b1524"/>
+<text x="64.0" y="128.0" font-size="50" fill="#ffffff" text-anchor="start" font-weight="650">Breaking and repairing</text>
+<text x="64.0" y="186.0" font-size="50" fill="#ffffff" text-anchor="start" font-weight="650">a reward</text>
+<text x="64.0" y="236.0" font-size="20" fill="#a9b8cc" text-anchor="start" font-weight="400">Reinforcement learning on a document-review task</text>
+<text x="64.0" y="263.0" font-size="20" fill="#a9b8cc" text-anchor="start" font-weight="400">that a program can check</text>
+<line x1="730.0" y1="260.0" x2="1130.0" y2="260.0" stroke="#2b3a50" stroke-width="1"/>
+<polyline points="738.2,175.7 753.9,208.3 769.6,249.3 785.3,252.9 801.0,256.4 816.7,251.7 832.4,247.5 848.0,255.8 863.7,255.2 879.4,253.5 895.1,248.7 910.8,249.9 926.5,259.4 942.2,255.2 957.8,260.0 973.5,259.4 989.2,255.2 1004.9,260.0 1020.6,255.8 1036.3,255.2 1052.0,260.0 1071.6,256.4" fill="none" stroke="#e76624" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1071.6" cy="256.4" r="7" fill="#e76624" stroke="#0b1524" stroke-width="2"/>
+<text x="1150.0" y="262.4" font-size="18" fill="#ffffff" text-anchor="start" font-weight="600">Run 1</text>
+<polyline points="738.2,188.2 753.9,154.9 769.6,169.2 785.3,150.8 801.0,141.8 816.7,126.4 832.4,131.8 848.0,143.0 863.7,134.7 879.4,120.5 895.1,140.7 910.8,81.3 926.5,105.6 942.2,96.1 957.8,137.7 973.5,117.5 989.2,110.4 1004.9,123.4 1020.6,126.4 1036.3,112.2 1052.0,80.1 1067.6,97.9 1083.3,131.8 1099.0,109.8 1118.6,124.2" fill="none" stroke="#338ced" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1118.6" cy="124.2" r="7" fill="#338ced" stroke="#0b1524" stroke-width="2"/>
+<text x="1150.0" y="130.2" font-size="18" fill="#ffffff" text-anchor="start" font-weight="600">Run 2</text>
+<text x="730.0" y="286.0" font-size="15" fill="#a9b8cc" text-anchor="start" font-weight="400">Pass rate during RL training</text>
+</svg>

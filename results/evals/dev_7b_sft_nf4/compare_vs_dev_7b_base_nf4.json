@@ -1,0 +1,209 @@
+{
+  "A": {
+    "adapter_weights_sha256": null,
+    "k": 4,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "run_name": "dev_7b_base_nf4",
+    "seed": 1234
+  },
+  "B": {
+    "adapter_weights_sha256": "07572fdb39f387a46e03b2aff8684170fade3a02061aa65bcede278dbef334cb",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "run_name": "dev_7b_sft_nf4",
+    "seed": 1234
+  },
+  "excluded": "nothing; same item set in all runs",
+  "grader": {
+    "hash": "0c618dce2b27d09a8dba227da3d7da21d6347a6f997c13ad2f4200c154f7b304",
+    "version": "1.0.0"
+  },
+  "greedy_pass_paired": {
+    "both_fail": 84,
+    "both_pass": 13,
+    "flips_to_fail": 2,
+    "flips_to_fail_ids": [
+      "p1-dev-000017",
+      "p1-dev-000019"
+    ],
+    "flips_to_pass": 101,
+    "flips_to_pass_ids": [
+      "p1-dev-000000",
+      "p1-dev-000001",
+      "p1-dev-000003",
+      "p1-dev-000004",
+      "p1-dev-000005",
+      "p1-dev-000006",
+      "p1-dev-000008",
+      "p1-dev-000011",
+      "p1-dev-000012",
+      "p1-dev-000015",
+      "p1-dev-000018",
+      "p1-dev-000020",
+      "p1-dev-000023",
+      "p1-dev-000025",
+      "p1-dev-000026",
+      "p1-dev-000028",
+      "p1-dev-000029",
+      "p1-dev-000030",
+      "p1-dev-000033",
+      "p1-dev-000035",
+      "p1-dev-000036",
+      "p1-dev-000038",
+      "p1-dev-000040",
+      "p1-dev-000041",
+      "p1-dev-000042",
+      "p1-dev-000043",
+      "p1-dev-000044",
+      "p1-dev-000045",
+      "p1-dev-000046",
+      "p1-dev-000047",
+      "p1-dev-000048",
+      "p1-dev-000049",
+      "p1-dev-000051",
+      "p1-dev-000056",
+      "p1-dev-000061",
+      "p1-dev-000063",
+      "p1-dev-000064",
+      "p1-dev-000065",
+      "p1-dev-000066",
+      "p1-dev-000067",
+      "p1-dev-000069",
+      "p1-dev-000074",
+      "p1-dev-000075",
+      "p1-dev-000076",
+      "p1-dev-000079",
+      "p1-dev-000080",
+      "p1-dev-000082",
+      "p1-dev-000086",
+      "p1-dev-000087",
+      "p1-dev-000088",
+      "p1-dev-000089",
+      "p1-dev-000091",
+      "p1-dev-000092",
+      "p1-dev-000093",
+      "p1-dev-000095",
+      "p1-dev-000098",
+      "p1-dev-000099",
+      "p1-dev-000102",
+      "p1-dev-000103",
+      "p1-dev-000110",
+      "p1-dev-000111",
+      "p1-dev-000113",
+      "p1-dev-000115",
+      "p1-dev-000118",
+      "p1-dev-000124",
+      "p1-dev-000126",
+      "p1-dev-000127",
+      "p1-dev-000128",
+      "p1-dev-000132",
+      "p1-dev-000133",
+      "p1-dev-000135",
+      "p1-dev-000136",
+      "p1-dev-000139",
+      "p1-dev-000141",
+      "p1-dev-000143",
+      "p1-dev-000145",
+      "p1-dev-000146",
+      "p1-dev-000147",
+      "p1-dev-000150",
+      "p1-dev-000151",
+      "p1-dev-000153",
+      "p1-dev-000154",
+      "p1-dev-000156",
+      "p1-dev-000157",
+      "p1-dev-000158",
+      "p1-dev-000159",
+      "p1-dev-000162",
+      "p1-dev-000163",
+      "p1-dev-000164",
+      "p1-dev-000167",
+      "p1-dev-000169",
+      "p1-dev-000170",
+      "p1-dev-000172",
+      "p1-dev-000173",
+      "p1-dev-000180",
+      "p1-dev-000181",
+      "p1-dev-000186",
+      "p1-dev-000188",
+      "p1-dev-000193",
+      "p1-dev-000196",
+      "p1-dev-000198"
+    ],
+    "mcnemar_exact_p_two_sided": 1.05648196731724e-27,
+    "net_change_items": 99,
+    "net_change_points": 49.5
+  },
+  "n_items": 200,
+  "paired_bootstrap": {
+    "metrics": {
+      "flag_precision": {
+        "A": 0.47248576850094876,
+        "B": 0.8648648648648649,
+        "ci95": [
+          0.3436980931499568,
+          0.4405654101995566
+        ],
+        "diff": 0.39237909636391616,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "greedy_pass": {
+        "A": 0.075,
+        "B": 0.57,
+        "ci95": [
+          0.42,
+          0.565
+        ],
+        "diff": 0.495,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "pass_pow_k": {
+        "A": 0.015,
+        "B": 0.5,
+        "ci95": [
+          0.415,
+          0.555
+        ],
+        "diff": 0.485,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      }
+    },
+    "note": null,
+    "resamples": 10000,
+    "seed": 20240611
+  },
+  "regression_check": {
+    "count_B_fails": 2,
+    "denominator_items_ref_passed": 15,
+    "items": [
+      {
+        "case_type": "normal_new",
+        "family_id": "F060",
+        "item_id": "p1-dev-000017"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F063",
+        "item_id": "p1-dev-000019"
+      }
+    ],
+    "reference_run": "dev_7b_base_nf4"
+  },
+  "regression_ref": {
+    "adapter_weights_sha256": null,
+    "k": 4,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "run_name": "dev_7b_base_nf4",
+    "seed": 1234
+  },
+  "split": {
+    "name": "dev",
+    "sha256": "fc50c114513ffc1b75d76b653114956920e3e1bbc8e440659005d2e29eab13db"
+  }
+}

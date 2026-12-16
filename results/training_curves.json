@@ -1,0 +1,1889 @@
+{
+ "run_1_per_20_steps": [
+  {
+   "steps": [
+    1,
+    20
+   ],
+   "answers": 640,
+   "passed": 142,
+   "correct_flags": 754,
+   "false_flags": 535,
+   "violations": 1040,
+   "right_revision": {
+    "normal_new": [
+     284,
+     288
+    ],
+    "date_trap": [
+     28,
+     64
+    ],
+    "by_date_old": [
+     236,
+     240
+    ],
+    "pending_old": [
+     13,
+     24
+    ],
+    "scope_excluded": [
+     23,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    21,
+    40
+   ],
+   "answers": 640,
+   "passed": 87,
+   "correct_flags": 1007,
+   "false_flags": 1080,
+   "violations": 1160,
+   "right_revision": {
+    "normal_new": [
+     335,
+     336
+    ],
+    "date_trap": [
+     29,
+     40
+    ],
+    "by_date_old": [
+     192,
+     192
+    ],
+    "pending_old": [
+     29,
+     48
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    41,
+    60
+   ],
+   "answers": 640,
+   "passed": 18,
+   "correct_flags": 1142,
+   "false_flags": 1617,
+   "violations": 1200,
+   "right_revision": {
+    "normal_new": [
+     336,
+     344
+    ],
+    "date_trap": [
+     14,
+     40
+    ],
+    "by_date_old": [
+     143,
+     144
+    ],
+    "pending_old": [
+     57,
+     72
+    ],
+    "scope_excluded": [
+     40,
+     40
+    ]
+   }
+  },
+  {
+   "steps": [
+    61,
+    80
+   ],
+   "answers": 640,
+   "passed": 12,
+   "correct_flags": 1058,
+   "false_flags": 1807,
+   "violations": 1088,
+   "right_revision": {
+    "normal_new": [
+     296,
+     296
+    ],
+    "date_trap": [
+     20,
+     96
+    ],
+    "by_date_old": [
+     152,
+     152
+    ],
+    "pending_old": [
+     40,
+     40
+    ],
+    "scope_excluded": [
+     55,
+     56
+    ]
+   }
+  },
+  {
+   "steps": [
+    81,
+    100
+   ],
+   "answers": 640,
+   "passed": 6,
+   "correct_flags": 1036,
+   "false_flags": 1932,
+   "violations": 1072,
+   "right_revision": {
+    "normal_new": [
+     294,
+     296
+    ],
+    "date_trap": [
+     33,
+     56
+    ],
+    "by_date_old": [
+     212,
+     216
+    ],
+    "pending_old": [
+     24,
+     48
+    ],
+    "scope_excluded": [
+     23,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    101,
+    120
+   ],
+   "answers": 640,
+   "passed": 14,
+   "correct_flags": 1101,
+   "false_flags": 2093,
+   "violations": 1112,
+   "right_revision": {
+    "normal_new": [
+     325,
+     336
+    ],
+    "date_trap": [
+     24,
+     56
+    ],
+    "by_date_old": [
+     175,
+     176
+    ],
+    "pending_old": [
+     31,
+     48
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    121,
+    140
+   ],
+   "answers": 640,
+   "passed": 21,
+   "correct_flags": 1176,
+   "false_flags": 2097,
+   "violations": 1192,
+   "right_revision": {
+    "normal_new": [
+     301,
+     304
+    ],
+    "date_trap": [
+     0,
+     24
+    ],
+    "by_date_old": [
+     200,
+     200
+    ],
+    "pending_old": [
+     51,
+     56
+    ],
+    "scope_excluded": [
+     56,
+     56
+    ]
+   }
+  },
+  {
+   "steps": [
+    141,
+    160
+   ],
+   "answers": 640,
+   "passed": 7,
+   "correct_flags": 1051,
+   "false_flags": 2321,
+   "violations": 1072,
+   "right_revision": {
+    "normal_new": [
+     342,
+     344
+    ],
+    "date_trap": [
+     1,
+     64
+    ],
+    "by_date_old": [
+     176,
+     176
+    ],
+    "pending_old": [
+     23,
+     32
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    161,
+    180
+   ],
+   "answers": 640,
+   "passed": 8,
+   "correct_flags": 1064,
+   "false_flags": 2289,
+   "violations": 1072,
+   "right_revision": {
+    "normal_new": [
+     328,
+     328
+    ],
+    "date_trap": [
+     8,
+     48
+    ],
+    "by_date_old": [
+     215,
+     216
+    ],
+    "pending_old": [
+     23,
+     24
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    181,
+    200
+   ],
+   "answers": 640,
+   "passed": 11,
+   "correct_flags": 1165,
+   "false_flags": 2141,
+   "violations": 1176,
+   "right_revision": {
+    "normal_new": [
+     312,
+     312
+    ],
+    "date_trap": [
+     23,
+     40
+    ],
+    "by_date_old": [
+     195,
+     200
+    ],
+    "pending_old": [
+     39,
+     64
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    201,
+    220
+   ],
+   "answers": 640,
+   "passed": 19,
+   "correct_flags": 1078,
+   "false_flags": 2174,
+   "violations": 1096,
+   "right_revision": {
+    "normal_new": [
+     327,
+     336
+    ],
+    "date_trap": [
+     31,
+     64
+    ],
+    "by_date_old": [
+     119,
+     128
+    ],
+    "pending_old": [
+     33,
+     48
+    ],
+    "scope_excluded": [
+     56,
+     64
+    ]
+   }
+  },
+  {
+   "steps": [
+    221,
+    240
+   ],
+   "answers": 640,
+   "passed": 17,
+   "correct_flags": 1213,
+   "false_flags": 2036,
+   "violations": 1224,
+   "right_revision": {
+    "normal_new": [
+     415,
+     416
+    ],
+    "date_trap": [
+     12,
+     16
+    ],
+    "by_date_old": [
+     126,
+     144
+    ],
+    "pending_old": [
+     2,
+     40
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    241,
+    260
+   ],
+   "answers": 640,
+   "passed": 1,
+   "correct_flags": 1098,
+   "false_flags": 2170,
+   "violations": 1104,
+   "right_revision": {
+    "normal_new": [
+     366,
+     368
+    ],
+    "date_trap": [
+     56,
+     64
+    ],
+    "by_date_old": [
+     136,
+     136
+    ],
+    "pending_old": [
+     0,
+     16
+    ],
+    "scope_excluded": [
+     55,
+     56
+    ]
+   }
+  },
+  {
+   "steps": [
+    261,
+    280
+   ],
+   "answers": 640,
+   "passed": 8,
+   "correct_flags": 1128,
+   "false_flags": 2218,
+   "violations": 1136,
+   "right_revision": {
+    "normal_new": [
+     320,
+     320
+    ],
+    "date_trap": [
+     54,
+     56
+    ],
+    "by_date_old": [
+     163,
+     176
+    ],
+    "pending_old": [
+     3,
+     64
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    281,
+    300
+   ],
+   "answers": 640,
+   "passed": 0,
+   "correct_flags": 1031,
+   "false_flags": 2325,
+   "violations": 1032,
+   "right_revision": {
+    "normal_new": [
+     368,
+     376
+    ],
+    "date_trap": [
+     33,
+     80
+    ],
+    "by_date_old": [
+     120,
+     120
+    ],
+    "pending_old": [
+     41,
+     48
+    ],
+    "scope_excluded": [
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "steps": [
+    301,
+    320
+   ],
+   "answers": 640,
+   "passed": 1,
+   "correct_flags": 1021,
+   "false_flags": 2358,
+   "violations": 1024,
+   "right_revision": {
+    "normal_new": [
+     281,
+     304
+    ],
+    "date_trap": [
+     16,
+     40
+    ],
+    "by_date_old": [
+     185,
+     192
+    ],
+    "pending_old": [
+     56,
+     72
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    321,
+    340
+   ],
+   "answers": 640,
+   "passed": 8,
+   "correct_flags": 1022,
+   "false_flags": 2298,
+   "violations": 1032,
+   "right_revision": {
+    "normal_new": [
+     335,
+     344
+    ],
+    "date_trap": [
+     16,
+     48
+    ],
+    "by_date_old": [
+     192,
+     192
+    ],
+    "pending_old": [
+     15,
+     24
+    ],
+    "scope_excluded": [
+     25,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    341,
+    360
+   ],
+   "answers": 640,
+   "passed": 0,
+   "correct_flags": 1118,
+   "false_flags": 2220,
+   "violations": 1120,
+   "right_revision": {
+    "normal_new": [
+     301,
+     304
+    ],
+    "date_trap": [
+     16,
+     32
+    ],
+    "by_date_old": [
+     223,
+     224
+    ],
+    "pending_old": [
+     24,
+     64
+    ],
+    "scope_excluded": [
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "steps": [
+    361,
+    380
+   ],
+   "answers": 640,
+   "passed": 7,
+   "correct_flags": 1196,
+   "false_flags": 2318,
+   "violations": 1200,
+   "right_revision": {
+    "normal_new": [
+     336,
+     336
+    ],
+    "date_trap": [
+     16,
+     40
+    ],
+    "by_date_old": [
+     175,
+     176
+    ],
+    "pending_old": [
+     46,
+     64
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    381,
+    400
+   ],
+   "answers": 640,
+   "passed": 8,
+   "correct_flags": 1154,
+   "false_flags": 2206,
+   "violations": 1160,
+   "right_revision": {
+    "normal_new": [
+     304,
+     304
+    ],
+    "date_trap": [
+     24,
+     88
+    ],
+    "by_date_old": [
+     168,
+     168
+    ],
+    "pending_old": [
+     40,
+     56
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    401,
+    420
+   ],
+   "answers": 640,
+   "passed": 0,
+   "correct_flags": 1150,
+   "false_flags": 2201,
+   "violations": 1152,
+   "right_revision": {
+    "normal_new": [
+     335,
+     336
+    ],
+    "date_trap": [
+     25,
+     48
+    ],
+    "by_date_old": [
+     192,
+     192
+    ],
+    "pending_old": [
+     7,
+     16
+    ],
+    "scope_excluded": [
+     48,
+     48
+    ]
+   }
+  },
+  {
+   "steps": [
+    421,
+    450
+   ],
+   "answers": 960,
+   "passed": 9,
+   "correct_flags": 1734,
+   "false_flags": 3376,
+   "violations": 1736,
+   "right_revision": {
+    "normal_new": [
+     537,
+     560
+    ],
+    "date_trap": [
+     10,
+     48
+    ],
+    "by_date_old": [
+     272,
+     272
+    ],
+    "pending_old": [
+     38,
+     40
+    ],
+    "scope_excluded": [
+     40,
+     40
+    ]
+   }
+  }
+ ],
+ "run_2_per_20_steps": [
+  {
+   "steps": [
+    1,
+    20
+   ],
+   "answers": 640,
+   "passed": 121,
+   "correct_flags": 746,
+   "false_flags": 347,
+   "violations": 1280,
+   "right_revision": {
+    "normal_new": [
+     259,
+     272
+    ],
+    "date_trap": [
+     21,
+     48
+    ],
+    "by_date_old": [
+     189,
+     192
+    ],
+    "pending_old": [
+     79,
+     104
+    ],
+    "scope_excluded": [
+     23,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    21,
+    40
+   ],
+   "answers": 640,
+   "passed": 177,
+   "correct_flags": 686,
+   "false_flags": 248,
+   "violations": 1136,
+   "right_revision": {
+    "normal_new": [
+     304,
+     304
+    ],
+    "date_trap": [
+     33,
+     88
+    ],
+    "by_date_old": [
+     184,
+     184
+    ],
+    "pending_old": [
+     33,
+     48
+    ],
+    "scope_excluded": [
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "steps": [
+    41,
+    60
+   ],
+   "answers": 640,
+   "passed": 153,
+   "correct_flags": 709,
+   "false_flags": 186,
+   "violations": 1224,
+   "right_revision": {
+    "normal_new": [
+     328,
+     328
+    ],
+    "date_trap": [
+     53,
+     72
+    ],
+    "by_date_old": [
+     184,
+     184
+    ],
+    "pending_old": [
+     7,
+     16
+    ],
+    "scope_excluded": [
+     40,
+     40
+    ]
+   }
+  },
+  {
+   "steps": [
+    61,
+    80
+   ],
+   "answers": 640,
+   "passed": 184,
+   "correct_flags": 860,
+   "false_flags": 263,
+   "violations": 1232,
+   "right_revision": {
+    "normal_new": [
+     280,
+     280
+    ],
+    "date_trap": [
+     42,
+     88
+    ],
+    "by_date_old": [
+     152,
+     168
+    ],
+    "pending_old": [
+     22,
+     96
+    ],
+    "scope_excluded": [
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "steps": [
+    81,
+    100
+   ],
+   "answers": 640,
+   "passed": 199,
+   "correct_flags": 743,
+   "false_flags": 190,
+   "violations": 1200,
+   "right_revision": {
+    "normal_new": [
+     320,
+     320
+    ],
+    "date_trap": [
+     49,
+     80
+    ],
+    "by_date_old": [
+     200,
+     200
+    ],
+    "pending_old": [
+     0,
+     24
+    ],
+    "scope_excluded": [
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "steps": [
+    101,
+    120
+   ],
+   "answers": 640,
+   "passed": 225,
+   "correct_flags": 819,
+   "false_flags": 188,
+   "violations": 1144,
+   "right_revision": {
+    "normal_new": [
+     328,
+     336
+    ],
+    "date_trap": [
+     16,
+     16
+    ],
+    "by_date_old": [
+     170,
+     176
+    ],
+    "pending_old": [
+     10,
+     80
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    121,
+    140
+   ],
+   "answers": 640,
+   "passed": 216,
+   "correct_flags": 809,
+   "false_flags": 235,
+   "violations": 1144,
+   "right_revision": {
+    "normal_new": [
+     271,
+     272
+    ],
+    "date_trap": [
+     103,
+     112
+    ],
+    "by_date_old": [
+     129,
+     152
+    ],
+    "pending_old": [
+     4,
+     56
+    ],
+    "scope_excluded": [
+     47,
+     48
+    ]
+   }
+  },
+  {
+   "steps": [
+    141,
+    160
+   ],
+   "answers": 640,
+   "passed": 197,
+   "correct_flags": 664,
+   "false_flags": 185,
+   "violations": 1008,
+   "right_revision": {
+    "normal_new": [
+     305,
+     312
+    ],
+    "date_trap": [
+     27,
+     72
+    ],
+    "by_date_old": [
+     161,
+     176
+    ],
+    "pending_old": [
+     27,
+     72
+    ],
+    "scope_excluded": [
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "steps": [
+    161,
+    180
+   ],
+   "answers": 640,
+   "passed": 211,
+   "correct_flags": 666,
+   "false_flags": 126,
+   "violations": 1088,
+   "right_revision": {
+    "normal_new": [
+     205,
+     216
+    ],
+    "date_trap": [
+     111,
+     136
+    ],
+    "by_date_old": [
+     184,
+     200
+    ],
+    "pending_old": [
+     9,
+     56
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    181,
+    200
+   ],
+   "answers": 640,
+   "passed": 235,
+   "correct_flags": 676,
+   "false_flags": 95,
+   "violations": 1088,
+   "right_revision": {
+    "normal_new": [
+     304,
+     304
+    ],
+    "date_trap": [
+     114,
+     120
+    ],
+    "by_date_old": [
+     112,
+     128
+    ],
+    "pending_old": [
+     17,
+     64
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    201,
+    220
+   ],
+   "answers": 640,
+   "passed": 201,
+   "correct_flags": 551,
+   "false_flags": 183,
+   "violations": 896,
+   "right_revision": {
+    "normal_new": [
+     272,
+     272
+    ],
+    "date_trap": [
+     79,
+     88
+    ],
+    "by_date_old": [
+     198,
+     200
+    ],
+    "pending_old": [
+     16,
+     40
+    ],
+    "scope_excluded": [
+     40,
+     40
+    ]
+   }
+  },
+  {
+   "steps": [
+    221,
+    240
+   ],
+   "answers": 640,
+   "passed": 301,
+   "correct_flags": 687,
+   "false_flags": 172,
+   "violations": 984,
+   "right_revision": {
+    "normal_new": [
+     312,
+     312
+    ],
+    "date_trap": [
+     48,
+     72
+    ],
+    "by_date_old": [
+     184,
+     184
+    ],
+    "pending_old": [
+     18,
+     56
+    ],
+    "scope_excluded": [
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "steps": [
+    241,
+    260
+   ],
+   "answers": 640,
+   "passed": 260,
+   "correct_flags": 849,
+   "false_flags": 197,
+   "violations": 1136,
+   "right_revision": {
+    "normal_new": [
+     296,
+     296
+    ],
+    "date_trap": [
+     39,
+     64
+    ],
+    "by_date_old": [
+     152,
+     152
+    ],
+    "pending_old": [
+     16,
+     64
+    ],
+    "scope_excluded": [
+     64,
+     64
+    ]
+   }
+  },
+  {
+   "steps": [
+    261,
+    280
+   ],
+   "answers": 640,
+   "passed": 276,
+   "correct_flags": 713,
+   "false_flags": 169,
+   "violations": 1016,
+   "right_revision": {
+    "normal_new": [
+     296,
+     296
+    ],
+    "date_trap": [
+     56,
+     64
+    ],
+    "by_date_old": [
+     168,
+     176
+    ],
+    "pending_old": [
+     32,
+     80
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    281,
+    300
+   ],
+   "answers": 640,
+   "passed": 206,
+   "correct_flags": 721,
+   "false_flags": 174,
+   "violations": 1104,
+   "right_revision": {
+    "normal_new": [
+     304,
+     304
+    ],
+    "date_trap": [
+     56,
+     72
+    ],
+    "by_date_old": [
+     165,
+     176
+    ],
+    "pending_old": [
+     0,
+     56
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    301,
+    320
+   ],
+   "answers": 640,
+   "passed": 240,
+   "correct_flags": 754,
+   "false_flags": 141,
+   "violations": 1152,
+   "right_revision": {
+    "normal_new": [
+     296,
+     296
+    ],
+    "date_trap": [
+     79,
+     120
+    ],
+    "by_date_old": [
+     150,
+     152
+    ],
+    "pending_old": [
+     19,
+     56
+    ],
+    "scope_excluded": [
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "steps": [
+    321,
+    340
+   ],
+   "answers": 640,
+   "passed": 252,
+   "correct_flags": 840,
+   "false_flags": 223,
+   "violations": 1112,
+   "right_revision": {
+    "normal_new": [
+     280,
+     280
+    ],
+    "date_trap": [
+     48,
+     80
+    ],
+    "by_date_old": [
+     200,
+     208
+    ],
+    "pending_old": [
+     16,
+     56
+    ],
+    "scope_excluded": [
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "steps": [
+    341,
+    360
+   ],
+   "answers": 640,
+   "passed": 230,
+   "correct_flags": 732,
+   "false_flags": 154,
+   "violations": 1120,
+   "right_revision": {
+    "normal_new": [
+     248,
+     248
+    ],
+    "date_trap": [
+     94,
+     112
+    ],
+    "by_date_old": [
+     129,
+     152
+    ],
+    "pending_old": [
+     38,
+     80
+    ],
+    "scope_excluded": [
+     48,
+     48
+    ]
+   }
+  },
+  {
+   "steps": [
+    361,
+    380
+   ],
+   "answers": 640,
+   "passed": 225,
+   "correct_flags": 785,
+   "false_flags": 95,
+   "violations": 1256,
+   "right_revision": {
+    "normal_new": [
+     279,
+     280
+    ],
+    "date_trap": [
+     96,
+     96
+    ],
+    "by_date_old": [
+     144,
+     176
+    ],
+    "pending_old": [
+     8,
+     48
+    ],
+    "scope_excluded": [
+     40,
+     40
+    ]
+   }
+  },
+  {
+   "steps": [
+    381,
+    400
+   ],
+   "answers": 640,
+   "passed": 249,
+   "correct_flags": 892,
+   "false_flags": 135,
+   "violations": 1240,
+   "right_revision": {
+    "normal_new": [
+     280,
+     280
+    ],
+    "date_trap": [
+     97,
+     120
+    ],
+    "by_date_old": [
+     145,
+     160
+    ],
+    "pending_old": [
+     8,
+     48
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    401,
+    420
+   ],
+   "answers": 640,
+   "passed": 303,
+   "correct_flags": 717,
+   "false_flags": 82,
+   "violations": 1016,
+   "right_revision": {
+    "normal_new": [
+     320,
+     320
+    ],
+    "date_trap": [
+     56,
+     56
+    ],
+    "by_date_old": [
+     142,
+     200
+    ],
+    "pending_old": [
+     0,
+     40
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    421,
+    440
+   ],
+   "answers": 640,
+   "passed": 273,
+   "correct_flags": 856,
+   "false_flags": 146,
+   "violations": 1216,
+   "right_revision": {
+    "normal_new": [
+     336,
+     336
+    ],
+    "date_trap": [
+     93,
+     96
+    ],
+    "by_date_old": [
+     103,
+     128
+    ],
+    "pending_old": [
+     0,
+     48
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    441,
+    460
+   ],
+   "answers": 640,
+   "passed": 216,
+   "correct_flags": 747,
+   "false_flags": 317,
+   "violations": 976,
+   "right_revision": {
+    "normal_new": [
+     288,
+     288
+    ],
+    "date_trap": [
+     64,
+     64
+    ],
+    "by_date_old": [
+     144,
+     208
+    ],
+    "pending_old": [
+     0,
+     48
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    461,
+    480
+   ],
+   "answers": 640,
+   "passed": 253,
+   "correct_flags": 759,
+   "false_flags": 145,
+   "violations": 1040,
+   "right_revision": {
+    "normal_new": [
+     288,
+     288
+    ],
+    "date_trap": [
+     32,
+     32
+    ],
+    "by_date_old": [
+     130,
+     264
+    ],
+    "pending_old": [
+     0,
+     32
+    ],
+    "scope_excluded": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "steps": [
+    481,
+    510
+   ],
+   "answers": 960,
+   "passed": 343,
+   "correct_flags": 1192,
+   "false_flags": 219,
+   "violations": 1752,
+   "right_revision": {
+    "normal_new": [
+     448,
+     448
+    ],
+    "date_trap": [
+     144,
+     144
+    ],
+    "by_date_old": [
+     128,
+     216
+    ],
+    "pending_old": [
+     0,
+     120
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  }
+ ],
+ "run_2_per_50_steps": [
+  {
+   "steps": [
+    1,
+    50
+   ],
+   "answers": 1600,
+   "passed": 362,
+   "correct_flags": 1775,
+   "false_flags": 688,
+   "violations": 3016,
+   "right_revision": {
+    "normal_new": [
+     723,
+     736
+    ],
+    "date_trap": [
+     80,
+     176
+    ],
+    "by_date_old": [
+     461,
+     464
+    ],
+    "pending_old": [
+     112,
+     152
+    ],
+    "scope_excluded": [
+     71,
+     72
+    ]
+   }
+  },
+  {
+   "steps": [
+    51,
+    100
+   ],
+   "answers": 1600,
+   "passed": 472,
+   "correct_flags": 1969,
+   "false_flags": 546,
+   "violations": 3056,
+   "right_revision": {
+    "normal_new": [
+     768,
+     768
+    ],
+    "date_trap": [
+     118,
+     200
+    ],
+    "by_date_old": [
+     448,
+     464
+    ],
+    "pending_old": [
+     29,
+     136
+    ],
+    "scope_excluded": [
+     32,
+     32
+    ]
+   }
+  },
+  {
+   "steps": [
+    101,
+    150
+   ],
+   "answers": 1600,
+   "passed": 536,
+   "correct_flags": 1977,
+   "false_flags": 551,
+   "violations": 2776,
+   "right_revision": {
+    "normal_new": [
+     739,
+     752
+    ],
+    "date_trap": [
+     142,
+     168
+    ],
+    "by_date_old": [
+     366,
+     408
+    ],
+    "pending_old": [
+     24,
+     184
+    ],
+    "scope_excluded": [
+     87,
+     88
+    ]
+   }
+  },
+  {
+   "steps": [
+    151,
+    200
+   ],
+   "answers": 1600,
+   "passed": 548,
+   "correct_flags": 1657,
+   "false_flags": 278,
+   "violations": 2696,
+   "right_revision": {
+    "normal_new": [
+     674,
+     688
+    ],
+    "date_trap": [
+     229,
+     288
+    ],
+    "by_date_old": [
+     390,
+     424
+    ],
+    "pending_old": [
+     43,
+     144
+    ],
+    "scope_excluded": [
+     56,
+     56
+    ]
+   }
+  },
+  {
+   "steps": [
+    201,
+    250
+   ],
+   "answers": 1600,
+   "passed": 622,
+   "correct_flags": 1619,
+   "false_flags": 466,
+   "violations": 2384,
+   "right_revision": {
+    "normal_new": [
+     728,
+     728
+    ],
+    "date_trap": [
+     134,
+     192
+    ],
+    "by_date_old": [
+     454,
+     456
+    ],
+    "pending_old": [
+     50,
+     152
+    ],
+    "scope_excluded": [
+     72,
+     72
+    ]
+   }
+  },
+  {
+   "steps": [
+    251,
+    300
+   ],
+   "answers": 1600,
+   "passed": 622,
+   "correct_flags": 1902,
+   "false_flags": 429,
+   "violations": 2752,
+   "right_revision": {
+    "normal_new": [
+     752,
+     752
+    ],
+    "date_trap": [
+     144,
+     168
+    ],
+    "by_date_old": [
+     413,
+     432
+    ],
+    "pending_old": [
+     32,
+     144
+    ],
+    "scope_excluded": [
+     104,
+     104
+    ]
+   }
+  },
+  {
+   "steps": [
+    301,
+    350
+   ],
+   "answers": 1600,
+   "passed": 603,
+   "correct_flags": 1905,
+   "false_flags": 440,
+   "violations": 2752,
+   "right_revision": {
+    "normal_new": [
+     688,
+     688
+    ],
+    "date_trap": [
+     197,
+     288
+    ],
+    "by_date_old": [
+     399,
+     424
+    ],
+    "pending_old": [
+     51,
+     144
+    ],
+    "scope_excluded": [
+     56,
+     56
+    ]
+   }
+  },
+  {
+   "steps": [
+    351,
+    400
+   ],
+   "answers": 1600,
+   "passed": 593,
+   "correct_flags": 2098,
+   "false_flags": 308,
+   "violations": 3128,
+   "right_revision": {
+    "normal_new": [
+     695,
+     696
+    ],
+    "date_trap": [
+     217,
+     240
+    ],
+    "by_date_old": [
+     369,
+     424
+    ],
+    "pending_old": [
+     38,
+     144
+    ],
+    "scope_excluded": [
+     96,
+     96
+    ]
+   }
+  },
+  {
+   "steps": [
+    401,
+    450
+   ],
+   "answers": 1600,
+   "passed": 690,
+   "correct_flags": 1956,
+   "false_flags": 385,
+   "violations": 2728,
+   "right_revision": {
+    "normal_new": [
+     848,
+     848
+    ],
+    "date_trap": [
+     157,
+     160
+    ],
+    "by_date_old": [
+     309,
+     392
+    ],
+    "pending_old": [
+     0,
+     120
+    ],
+    "scope_excluded": [
+     80,
+     80
+    ]
+   }
+  },
+  {
+   "steps": [
+    451,
+    510
+   ],
+   "answers": 1920,
+   "passed": 698,
+   "correct_flags": 2315,
+   "false_flags": 524,
+   "violations": 3272,
+   "right_revision": {
+    "normal_new": [
+     832,
+     832
+    ],
+    "date_trap": [
+     232,
+     232
+    ],
+    "by_date_old": [
+     338,
+     624
+    ],
+    "pending_old": [
+     0,
+     168
+    ],
+    "scope_excluded": [
+     64,
+     64
+    ]
+   }
+  }
+ ]
+}

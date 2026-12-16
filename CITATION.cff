@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: If you use this work, please cite it as below.
+title: "Breaking and repairing a reward: reinforcement learning on a verifiable document-review task"
+authors:
+  - family-names: Shear
+    given-names: Kalif
+date-released: 2026-12-16
+url: https://github.com/hiddenlif/rl-pipeline

@@ -1,0 +1,59 @@
+{
+  "config_path": "/home/khshear/rl-pipeline/p1_rl/configs/sft_3b.yaml",
+  "config_sha256": "81466b5d0ce4d75b4360a36b8b2f5feb232a6f5ee1b830abfea40af519ac3d1d",
+  "demonstrations_path": "/home/khshear/rl-pipeline/p1_rl/demonstrations.jsonl",
+  "demonstrations_sha256": "bfdb7c0323becd8ead051e9bba584b2ba3a4bdce35de0c66a42ee1792d5c53da",
+  "n_rows": 620,
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "base_model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "quantization": "none",
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "seed": 20261122,
+  "epochs": 3,
+  "max_steps_override": null,
+  "learning_rate": 0.0002,
+  "lr_scheduler": "cosine",
+  "warmup_ratio": 0.03,
+  "per_device_batch_size": 1,
+  "grad_accum": 16,
+  "max_length": 2048,
+  "token_lengths": {
+    "max": 1410,
+    "mean": 1221.9983870967742,
+    "n": 620
+  },
+  "completion_only_loss": true,
+  "loss_token_fraction": 0.14866446949008696,
+  "libraries": {
+    "torch": "2.11.0+cu129",
+    "transformers": "5.24.0",
+    "trl": "1.18.2",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2"
+  },
+  "git": {
+    "commit": "438bc1e9ae892788eb237b8bd8984a7200340c59",
+    "dirty": false
+  },
+  "started_utc": "2026-11-22T08:57:02Z",
+  "ended_utc": "2026-11-22T09:26:32Z",
+  "final_train_loss": 0.06663331975284804,
+  "total_steps": 117,
+  "peak_gpu_memory_allocated_bytes": 7296236544,
+  "peak_gpu_memory_allocated_gib": 6.795,
+  "train_runtime_s": 1762.5557,
+  "adapter_weights_sha256": "5ddd263432f0d3acec634e98dd700415e065e72bf198bc2ae298456d34fb529f"
+}

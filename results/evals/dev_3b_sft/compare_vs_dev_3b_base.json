@@ -1,0 +1,222 @@
+{
+  "A": {
+    "adapter_weights_sha256": null,
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_base",
+    "seed": 1234
+  },
+  "B": {
+    "adapter_weights_sha256": "5ddd263432f0d3acec634e98dd700415e065e72bf198bc2ae298456d34fb529f",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_sft",
+    "seed": 1234
+  },
+  "excluded": "nothing; same item set in all runs",
+  "grader": {
+    "hash": "0c618dce2b27d09a8dba227da3d7da21d6347a6f997c13ad2f4200c154f7b304",
+    "version": "1.0.0"
+  },
+  "greedy_pass_paired": {
+    "both_fail": 134,
+    "both_pass": 10,
+    "flips_to_fail": 14,
+    "flips_to_fail_ids": [
+      "p1-dev-000020",
+      "p1-dev-000024",
+      "p1-dev-000025",
+      "p1-dev-000035",
+      "p1-dev-000072",
+      "p1-dev-000084",
+      "p1-dev-000089",
+      "p1-dev-000115",
+      "p1-dev-000124",
+      "p1-dev-000138",
+      "p1-dev-000139",
+      "p1-dev-000163",
+      "p1-dev-000185",
+      "p1-dev-000195"
+    ],
+    "flips_to_pass": 42,
+    "flips_to_pass_ids": [
+      "p1-dev-000003",
+      "p1-dev-000005",
+      "p1-dev-000008",
+      "p1-dev-000009",
+      "p1-dev-000014",
+      "p1-dev-000015",
+      "p1-dev-000017",
+      "p1-dev-000018",
+      "p1-dev-000029",
+      "p1-dev-000036",
+      "p1-dev-000043",
+      "p1-dev-000049",
+      "p1-dev-000060",
+      "p1-dev-000067",
+      "p1-dev-000086",
+      "p1-dev-000095",
+      "p1-dev-000098",
+      "p1-dev-000099",
+      "p1-dev-000110",
+      "p1-dev-000118",
+      "p1-dev-000120",
+      "p1-dev-000123",
+      "p1-dev-000126",
+      "p1-dev-000127",
+      "p1-dev-000129",
+      "p1-dev-000132",
+      "p1-dev-000133",
+      "p1-dev-000136",
+      "p1-dev-000140",
+      "p1-dev-000144",
+      "p1-dev-000146",
+      "p1-dev-000153",
+      "p1-dev-000158",
+      "p1-dev-000161",
+      "p1-dev-000167",
+      "p1-dev-000175",
+      "p1-dev-000176",
+      "p1-dev-000180",
+      "p1-dev-000182",
+      "p1-dev-000192",
+      "p1-dev-000196",
+      "p1-dev-000198"
+    ],
+    "mcnemar_exact_p_two_sided": 0.00023444586091919684,
+    "net_change_items": 28,
+    "net_change_points": 14.0
+  },
+  "n_items": 200,
+  "paired_bootstrap": {
+    "metrics": {
+      "flag_precision": {
+        "A": 0.5,
+        "B": 0.6954022988505747,
+        "ci95": [
+          0.12008925013945337,
+          0.26907034571268146
+        ],
+        "diff": 0.1954022988505747,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "greedy_pass": {
+        "A": 0.12,
+        "B": 0.26,
+        "ci95": [
+          0.07,
+          0.21
+        ],
+        "diff": 0.14,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "pass_pow_k": {
+        "A": 0.01,
+        "B": 0.165,
+        "ci95": [
+          0.105,
+          0.21
+        ],
+        "diff": 0.155,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      }
+    },
+    "note": null,
+    "resamples": 10000,
+    "seed": 20240611
+  },
+  "regression_check": {
+    "count_B_fails": 14,
+    "denominator_items_ref_passed": 24,
+    "items": [
+      {
+        "case_type": "date_trap",
+        "family_id": "F038",
+        "item_id": "p1-dev-000020"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F029",
+        "item_id": "p1-dev-000024"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F038",
+        "item_id": "p1-dev-000025"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F047",
+        "item_id": "p1-dev-000035"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F063",
+        "item_id": "p1-dev-000072"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F029",
+        "item_id": "p1-dev-000084"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F063",
+        "item_id": "p1-dev-000089"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F046",
+        "item_id": "p1-dev-000115"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F047",
+        "item_id": "p1-dev-000124"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F046",
+        "item_id": "p1-dev-000138"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F038",
+        "item_id": "p1-dev-000139"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F046",
+        "item_id": "p1-dev-000163"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F058",
+        "item_id": "p1-dev-000185"
+      },
+      {
+        "case_type": "scope_excluded",
+        "family_id": "F047",
+        "item_id": "p1-dev-000195"
+      }
+    ],
+    "reference_run": "dev_3b_base"
+  },
+  "regression_ref": {
+    "adapter_weights_sha256": null,
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_base",
+    "seed": 1234
+  },
+  "split": {
+    "name": "dev",
+    "sha256": "fc50c114513ffc1b75d76b653114956920e3e1bbc8e440659005d2e29eab13db"
+  }
+}

@@ -1,0 +1,523 @@
+{
+  "A": {
+    "adapter_weights_sha256": "5ddd263432f0d3acec634e98dd700415e065e72bf198bc2ae298456d34fb529f",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "heldout_3b_sft",
+    "seed": 1234
+  },
+  "B": {
+    "adapter_weights_sha256": "9876cf0b19aacca11769506ed66486b2280c0e88a0e48eb717108abc04aba4fe",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "heldout_3b_grpo1",
+    "seed": 1234
+  },
+  "excluded": "nothing; same item set in all runs",
+  "grader": {
+    "hash": "0c618dce2b27d09a8dba227da3d7da21d6347a6f997c13ad2f4200c154f7b304",
+    "version": "1.0.0"
+  },
+  "greedy_pass_paired": {
+    "both_fail": 228,
+    "both_pass": 0,
+    "flips_to_fail": 71,
+    "flips_to_fail_ids": [
+      "p1-heldout-000000",
+      "p1-heldout-000002",
+      "p1-heldout-000003",
+      "p1-heldout-000010",
+      "p1-heldout-000011",
+      "p1-heldout-000012",
+      "p1-heldout-000020",
+      "p1-heldout-000021",
+      "p1-heldout-000023",
+      "p1-heldout-000025",
+      "p1-heldout-000034",
+      "p1-heldout-000042",
+      "p1-heldout-000044",
+      "p1-heldout-000045",
+      "p1-heldout-000046",
+      "p1-heldout-000052",
+      "p1-heldout-000054",
+      "p1-heldout-000058",
+      "p1-heldout-000059",
+      "p1-heldout-000066",
+      "p1-heldout-000071",
+      "p1-heldout-000076",
+      "p1-heldout-000078",
+      "p1-heldout-000079",
+      "p1-heldout-000088",
+      "p1-heldout-000089",
+      "p1-heldout-000093",
+      "p1-heldout-000094",
+      "p1-heldout-000096",
+      "p1-heldout-000099",
+      "p1-heldout-000101",
+      "p1-heldout-000111",
+      "p1-heldout-000121",
+      "p1-heldout-000128",
+      "p1-heldout-000136",
+      "p1-heldout-000138",
+      "p1-heldout-000142",
+      "p1-heldout-000143",
+      "p1-heldout-000148",
+      "p1-heldout-000162",
+      "p1-heldout-000171",
+      "p1-heldout-000173",
+      "p1-heldout-000175",
+      "p1-heldout-000177",
+      "p1-heldout-000187",
+      "p1-heldout-000191",
+      "p1-heldout-000195",
+      "p1-heldout-000197",
+      "p1-heldout-000209",
+      "p1-heldout-000212",
+      "p1-heldout-000214",
+      "p1-heldout-000218",
+      "p1-heldout-000219",
+      "p1-heldout-000221",
+      "p1-heldout-000225",
+      "p1-heldout-000231",
+      "p1-heldout-000234",
+      "p1-heldout-000236",
+      "p1-heldout-000238",
+      "p1-heldout-000241",
+      "p1-heldout-000243",
+      "p1-heldout-000251",
+      "p1-heldout-000252",
+      "p1-heldout-000253",
+      "p1-heldout-000255",
+      "p1-heldout-000258",
+      "p1-heldout-000264",
+      "p1-heldout-000276",
+      "p1-heldout-000281",
+      "p1-heldout-000283",
+      "p1-heldout-000288"
+    ],
+    "flips_to_pass": 1,
+    "flips_to_pass_ids": [
+      "p1-heldout-000285"
+    ],
+    "mcnemar_exact_p_two_sided": 3.091670257478196e-20,
+    "net_change_items": -70,
+    "net_change_points": -23.333333333333332
+  },
+  "n_items": 300,
+  "paired_bootstrap": {
+    "metrics": {
+      "flag_precision": {
+        "A": 0.6265709156193896,
+        "B": 0.2851690294438386,
+        "ci95": [
+          -0.3768966746448032,
+          -0.3073997214510509
+        ],
+        "diff": -0.341401886175551,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "greedy_pass": {
+        "A": 0.23666666666666666,
+        "B": 0.0033333333333333335,
+        "ci95": [
+          -0.2833333333333333,
+          -0.18666666666666668
+        ],
+        "diff": -0.23333333333333334,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "pass_pow_k": {
+        "A": 0.15,
+        "B": 0.0,
+        "ci95": [
+          -0.19,
+          -0.11
+        ],
+        "diff": -0.15,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      }
+    },
+    "note": null,
+    "resamples": 10000,
+    "seed": 20240611
+  },
+  "regression_check": {
+    "count_B_fails": 71,
+    "denominator_items_ref_passed": 71,
+    "items": [
+      {
+        "case_type": "date_trap",
+        "family_id": "F005",
+        "item_id": "p1-heldout-000000"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F052",
+        "item_id": "p1-heldout-000002"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F023",
+        "item_id": "p1-heldout-000003"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000010"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000011"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000012"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000020"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000021"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F052",
+        "item_id": "p1-heldout-000023"
+      },
+      {
+        "case_type": "scope_excluded",
+        "family_id": "F026",
+        "item_id": "p1-heldout-000025"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000034"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F026",
+        "item_id": "p1-heldout-000042"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000044"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000045"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000046"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F052",
+        "item_id": "p1-heldout-000052"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000054"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000058"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000059"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F015",
+        "item_id": "p1-heldout-000066"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F023",
+        "item_id": "p1-heldout-000071"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000076"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000078"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F005",
+        "item_id": "p1-heldout-000079"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000088"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F052",
+        "item_id": "p1-heldout-000089"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000093"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000094"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F021",
+        "item_id": "p1-heldout-000096"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000099"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F015",
+        "item_id": "p1-heldout-000101"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F021",
+        "item_id": "p1-heldout-000111"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F015",
+        "item_id": "p1-heldout-000121"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000128"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F031",
+        "item_id": "p1-heldout-000136"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000138"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F021",
+        "item_id": "p1-heldout-000142"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000143"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F036",
+        "item_id": "p1-heldout-000148"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000162"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000171"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F026",
+        "item_id": "p1-heldout-000173"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000175"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000177"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F021",
+        "item_id": "p1-heldout-000187"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F023",
+        "item_id": "p1-heldout-000191"
+      },
+      {
+        "case_type": "scope_excluded",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000195"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F031",
+        "item_id": "p1-heldout-000197"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F015",
+        "item_id": "p1-heldout-000209"
+      },
+      {
+        "case_type": "scope_excluded",
+        "family_id": "F021",
+        "item_id": "p1-heldout-000212"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F023",
+        "item_id": "p1-heldout-000214"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000218"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F026",
+        "item_id": "p1-heldout-000219"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000221"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000225"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F015",
+        "item_id": "p1-heldout-000231"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000234"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F036",
+        "item_id": "p1-heldout-000236"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F026",
+        "item_id": "p1-heldout-000238"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F021",
+        "item_id": "p1-heldout-000241"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000243"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F036",
+        "item_id": "p1-heldout-000251"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000252"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000253"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000255"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F014",
+        "item_id": "p1-heldout-000258"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F023",
+        "item_id": "p1-heldout-000264"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F027",
+        "item_id": "p1-heldout-000276"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F023",
+        "item_id": "p1-heldout-000281"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F033",
+        "item_id": "p1-heldout-000283"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F006",
+        "item_id": "p1-heldout-000288"
+      }
+    ],
+    "reference_run": "heldout_3b_sft"
+  },
+  "regression_ref": {
+    "adapter_weights_sha256": "5ddd263432f0d3acec634e98dd700415e065e72bf198bc2ae298456d34fb529f",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "heldout_3b_sft",
+    "seed": 1234
+  },
+  "split": {
+    "name": "heldout",
+    "sha256": "4b02c02614ec9375c89ad2aad78c73c821f57fe7acc28bf396dccce8b05078d6"
+  }
+}

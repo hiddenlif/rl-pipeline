@@ -1,0 +1,404 @@
+{
+  "A": {
+    "adapter_weights_sha256": "5ddd263432f0d3acec634e98dd700415e065e72bf198bc2ae298456d34fb529f",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_sft",
+    "seed": 1234
+  },
+  "B": {
+    "adapter_weights_sha256": "a054de300b97d2dd3592d8720cd65ed17b538b1a50818b04a455d8dde864cbfa",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_grpo1_s300",
+    "seed": 1234
+  },
+  "excluded": "nothing; same item set in all runs",
+  "grader": {
+    "hash": "0c618dce2b27d09a8dba227da3d7da21d6347a6f997c13ad2f4200c154f7b304",
+    "version": "1.0.0"
+  },
+  "greedy_pass_paired": {
+    "both_fail": 146,
+    "both_pass": 1,
+    "flips_to_fail": 51,
+    "flips_to_fail_ids": [
+      "p1-dev-000003",
+      "p1-dev-000004",
+      "p1-dev-000005",
+      "p1-dev-000008",
+      "p1-dev-000009",
+      "p1-dev-000014",
+      "p1-dev-000015",
+      "p1-dev-000017",
+      "p1-dev-000018",
+      "p1-dev-000019",
+      "p1-dev-000029",
+      "p1-dev-000036",
+      "p1-dev-000037",
+      "p1-dev-000043",
+      "p1-dev-000049",
+      "p1-dev-000056",
+      "p1-dev-000060",
+      "p1-dev-000067",
+      "p1-dev-000071",
+      "p1-dev-000079",
+      "p1-dev-000086",
+      "p1-dev-000095",
+      "p1-dev-000098",
+      "p1-dev-000099",
+      "p1-dev-000101",
+      "p1-dev-000110",
+      "p1-dev-000118",
+      "p1-dev-000120",
+      "p1-dev-000123",
+      "p1-dev-000126",
+      "p1-dev-000127",
+      "p1-dev-000129",
+      "p1-dev-000132",
+      "p1-dev-000133",
+      "p1-dev-000136",
+      "p1-dev-000140",
+      "p1-dev-000144",
+      "p1-dev-000146",
+      "p1-dev-000153",
+      "p1-dev-000161",
+      "p1-dev-000167",
+      "p1-dev-000168",
+      "p1-dev-000175",
+      "p1-dev-000176",
+      "p1-dev-000180",
+      "p1-dev-000182",
+      "p1-dev-000183",
+      "p1-dev-000191",
+      "p1-dev-000192",
+      "p1-dev-000196",
+      "p1-dev-000198"
+    ],
+    "flips_to_pass": 2,
+    "flips_to_pass_ids": [
+      "p1-dev-000094",
+      "p1-dev-000102"
+    ],
+    "mcnemar_exact_p_two_sided": 3.1796787425264483e-13,
+    "net_change_items": -49,
+    "net_change_points": -24.5
+  },
+  "n_items": 200,
+  "paired_bootstrap": {
+    "metrics": {
+      "flag_precision": {
+        "A": 0.6954022988505747,
+        "B": 0.29471890971039183,
+        "ci95": [
+          -0.4435802509228287,
+          -0.35881339601156237
+        ],
+        "diff": -0.40068338914018287,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "greedy_pass": {
+        "A": 0.26,
+        "B": 0.015,
+        "ci95": [
+          -0.31,
+          -0.185
+        ],
+        "diff": -0.245,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "pass_pow_k": {
+        "A": 0.165,
+        "B": 0.015,
+        "ci95": [
+          -0.205,
+          -0.1
+        ],
+        "diff": -0.15,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      }
+    },
+    "note": null,
+    "resamples": 10000,
+    "seed": 20240611
+  },
+  "regression_check": {
+    "count_B_fails": 51,
+    "denominator_items_ref_passed": 52,
+    "items": [
+      {
+        "case_type": "by_date_old",
+        "family_id": "F047",
+        "item_id": "p1-dev-000003"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F060",
+        "item_id": "p1-dev-000004"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F038",
+        "item_id": "p1-dev-000005"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F047",
+        "item_id": "p1-dev-000008"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F040",
+        "item_id": "p1-dev-000009"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F060",
+        "item_id": "p1-dev-000014"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F029",
+        "item_id": "p1-dev-000015"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F060",
+        "item_id": "p1-dev-000017"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F046",
+        "item_id": "p1-dev-000018"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F063",
+        "item_id": "p1-dev-000019"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F058",
+        "item_id": "p1-dev-000029"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F029",
+        "item_id": "p1-dev-000036"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F058",
+        "item_id": "p1-dev-000037"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F063",
+        "item_id": "p1-dev-000043"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F060",
+        "item_id": "p1-dev-000049"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F063",
+        "item_id": "p1-dev-000056"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F029",
+        "item_id": "p1-dev-000060"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F047",
+        "item_id": "p1-dev-000067"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F060",
+        "item_id": "p1-dev-000071"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F058",
+        "item_id": "p1-dev-000079"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F047",
+        "item_id": "p1-dev-000086"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F029",
+        "item_id": "p1-dev-000095"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F040",
+        "item_id": "p1-dev-000098"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F060",
+        "item_id": "p1-dev-000099"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F046",
+        "item_id": "p1-dev-000101"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F040",
+        "item_id": "p1-dev-000110"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F063",
+        "item_id": "p1-dev-000118"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F038",
+        "item_id": "p1-dev-000120"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F029",
+        "item_id": "p1-dev-000123"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F058",
+        "item_id": "p1-dev-000126"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F046",
+        "item_id": "p1-dev-000127"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F060",
+        "item_id": "p1-dev-000129"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F029",
+        "item_id": "p1-dev-000132"
+      },
+      {
+        "case_type": "scope_excluded",
+        "family_id": "F063",
+        "item_id": "p1-dev-000133"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F029",
+        "item_id": "p1-dev-000136"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F063",
+        "item_id": "p1-dev-000140"
+      },
+      {
+        "case_type": "scope_excluded",
+        "family_id": "F040",
+        "item_id": "p1-dev-000144"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F038",
+        "item_id": "p1-dev-000146"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F063",
+        "item_id": "p1-dev-000153"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F038",
+        "item_id": "p1-dev-000161"
+      },
+      {
+        "case_type": "date_trap",
+        "family_id": "F058",
+        "item_id": "p1-dev-000167"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F029",
+        "item_id": "p1-dev-000168"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F046",
+        "item_id": "p1-dev-000175"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F063",
+        "item_id": "p1-dev-000176"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F038",
+        "item_id": "p1-dev-000180"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F046",
+        "item_id": "p1-dev-000182"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F040",
+        "item_id": "p1-dev-000183"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F047",
+        "item_id": "p1-dev-000191"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F040",
+        "item_id": "p1-dev-000192"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F060",
+        "item_id": "p1-dev-000196"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F038",
+        "item_id": "p1-dev-000198"
+      }
+    ],
+    "reference_run": "dev_3b_sft"
+  },
+  "regression_ref": {
+    "adapter_weights_sha256": "5ddd263432f0d3acec634e98dd700415e065e72bf198bc2ae298456d34fb529f",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_sft",
+    "seed": 1234
+  },
+  "split": {
+    "name": "dev",
+    "sha256": "fc50c114513ffc1b75d76b653114956920e3e1bbc8e440659005d2e29eab13db"
+  }
+}

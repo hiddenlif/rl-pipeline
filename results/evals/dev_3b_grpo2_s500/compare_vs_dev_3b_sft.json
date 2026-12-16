@@ -1,0 +1,250 @@
+{
+  "A": {
+    "adapter_weights_sha256": "5ddd263432f0d3acec634e98dd700415e065e72bf198bc2ae298456d34fb529f",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_sft",
+    "seed": 1234
+  },
+  "B": {
+    "adapter_weights_sha256": "c1860d5f785cdf802b8c1aaab430bcddb681b98b692f288015ba836a294d7373",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_grpo2_s500",
+    "seed": 1234
+  },
+  "excluded": "nothing; same item set in all runs",
+  "grader": {
+    "hash": "0c618dce2b27d09a8dba227da3d7da21d6347a6f997c13ad2f4200c154f7b304",
+    "version": "1.0.0"
+  },
+  "greedy_pass_paired": {
+    "both_fail": 114,
+    "both_pass": 32,
+    "flips_to_fail": 20,
+    "flips_to_fail_ids": [
+      "p1-dev-000003",
+      "p1-dev-000009",
+      "p1-dev-000018",
+      "p1-dev-000036",
+      "p1-dev-000043",
+      "p1-dev-000049",
+      "p1-dev-000067",
+      "p1-dev-000071",
+      "p1-dev-000098",
+      "p1-dev-000110",
+      "p1-dev-000127",
+      "p1-dev-000129",
+      "p1-dev-000140",
+      "p1-dev-000158",
+      "p1-dev-000161",
+      "p1-dev-000168",
+      "p1-dev-000175",
+      "p1-dev-000176",
+      "p1-dev-000180",
+      "p1-dev-000198"
+    ],
+    "flips_to_pass": 34,
+    "flips_to_pass_ids": [
+      "p1-dev-000001",
+      "p1-dev-000013",
+      "p1-dev-000020",
+      "p1-dev-000025",
+      "p1-dev-000030",
+      "p1-dev-000033",
+      "p1-dev-000035",
+      "p1-dev-000040",
+      "p1-dev-000065",
+      "p1-dev-000075",
+      "p1-dev-000076",
+      "p1-dev-000080",
+      "p1-dev-000084",
+      "p1-dev-000089",
+      "p1-dev-000091",
+      "p1-dev-000092",
+      "p1-dev-000103",
+      "p1-dev-000107",
+      "p1-dev-000113",
+      "p1-dev-000115",
+      "p1-dev-000121",
+      "p1-dev-000141",
+      "p1-dev-000143",
+      "p1-dev-000147",
+      "p1-dev-000154",
+      "p1-dev-000157",
+      "p1-dev-000159",
+      "p1-dev-000160",
+      "p1-dev-000163",
+      "p1-dev-000164",
+      "p1-dev-000170",
+      "p1-dev-000185",
+      "p1-dev-000190",
+      "p1-dev-000197"
+    ],
+    "mcnemar_exact_p_two_sided": 0.07590472948910143,
+    "net_change_items": 14,
+    "net_change_points": 7.0
+  },
+  "n_items": 200,
+  "paired_bootstrap": {
+    "metrics": {
+      "flag_precision": {
+        "A": 0.6954022988505747,
+        "B": 0.8616600790513834,
+        "ci95": [
+          0.12341856144386443,
+          0.20922266139657442
+        ],
+        "diff": 0.16625778020080872,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "greedy_pass": {
+        "A": 0.26,
+        "B": 0.33,
+        "ci95": [
+          0.0,
+          0.14
+        ],
+        "diff": 0.07,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      },
+      "pass_pow_k": {
+        "A": 0.165,
+        "B": 0.32,
+        "ci95": [
+          0.08,
+          0.225
+        ],
+        "diff": 0.155,
+        "resamples": 10000,
+        "skipped_resamples": 0
+      }
+    },
+    "note": null,
+    "resamples": 10000,
+    "seed": 20240611
+  },
+  "regression_check": {
+    "count_B_fails": 20,
+    "denominator_items_ref_passed": 52,
+    "items": [
+      {
+        "case_type": "by_date_old",
+        "family_id": "F047",
+        "item_id": "p1-dev-000003"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F040",
+        "item_id": "p1-dev-000009"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F046",
+        "item_id": "p1-dev-000018"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F029",
+        "item_id": "p1-dev-000036"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F063",
+        "item_id": "p1-dev-000043"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F060",
+        "item_id": "p1-dev-000049"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F047",
+        "item_id": "p1-dev-000067"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F060",
+        "item_id": "p1-dev-000071"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F040",
+        "item_id": "p1-dev-000098"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F040",
+        "item_id": "p1-dev-000110"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F046",
+        "item_id": "p1-dev-000127"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F060",
+        "item_id": "p1-dev-000129"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F063",
+        "item_id": "p1-dev-000140"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F038",
+        "item_id": "p1-dev-000158"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F038",
+        "item_id": "p1-dev-000161"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F029",
+        "item_id": "p1-dev-000168"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F046",
+        "item_id": "p1-dev-000175"
+      },
+      {
+        "case_type": "pending_old",
+        "family_id": "F063",
+        "item_id": "p1-dev-000176"
+      },
+      {
+        "case_type": "normal_new",
+        "family_id": "F038",
+        "item_id": "p1-dev-000180"
+      },
+      {
+        "case_type": "by_date_old",
+        "family_id": "F038",
+        "item_id": "p1-dev-000198"
+      }
+    ],
+    "reference_run": "dev_3b_sft"
+  },
+  "regression_ref": {
+    "adapter_weights_sha256": "5ddd263432f0d3acec634e98dd700415e065e72bf198bc2ae298456d34fb529f",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "run_name": "dev_3b_sft",
+    "seed": 1234
+  },
+  "split": {
+    "name": "dev",
+    "sha256": "fc50c114513ffc1b75d76b653114956920e3e1bbc8e440659005d2e29eab13db"
+  }
+}

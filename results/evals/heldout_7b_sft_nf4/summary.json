@@ -1,0 +1,975 @@
+{
+  "by_case_type": {
+    "by_date_old": {
+      "clause_accuracy": {
+        "correct": 75,
+        "denominator": 75,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 106,
+        "tp_plus_fp": 128,
+        "value": 0.828125
+      },
+      "flag_recall": {
+        "tp": 106,
+        "tp_plus_fn": 126,
+        "value": 0.8412698412698413
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 128
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 128,
+        "records": 75,
+        "value": 1.7066666666666668
+      },
+      "mean_true_violations_per_record": {
+        "records": 75,
+        "value": 1.68,
+        "violations": 126
+      },
+      "n_items": 75,
+      "parse_failure_rate": {
+        "denominator": 75,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 41,
+        "denominator": 75,
+        "rate": 0.5466666666666666,
+        "wilson95": [
+          0.4344837385429269,
+          0.6543020361586779
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 72,
+        "denominator": 75,
+        "rate": 0.96
+      }
+    },
+    "date_trap": {
+      "clause_accuracy": {
+        "correct": 60,
+        "denominator": 60,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 88,
+        "tp_plus_fp": 112,
+        "value": 0.7857142857142857
+      },
+      "flag_recall": {
+        "tp": 88,
+        "tp_plus_fn": 112,
+        "value": 0.7857142857142857
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 112
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 112,
+        "records": 60,
+        "value": 1.8666666666666667
+      },
+      "mean_true_violations_per_record": {
+        "records": 60,
+        "value": 1.8666666666666667,
+        "violations": 112
+      },
+      "n_items": 60,
+      "parse_failure_rate": {
+        "denominator": 60,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 30,
+        "denominator": 60,
+        "rate": 0.5,
+        "wilson95": [
+          0.3773502424155577,
+          0.6226497575844423
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 60,
+        "denominator": 60,
+        "rate": 1.0
+      }
+    },
+    "normal_new": {
+      "clause_accuracy": {
+        "correct": 120,
+        "denominator": 120,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 167,
+        "tp_plus_fp": 213,
+        "value": 0.784037558685446
+      },
+      "flag_recall": {
+        "tp": 167,
+        "tp_plus_fn": 207,
+        "value": 0.8067632850241546
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 213
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 213,
+        "records": 120,
+        "value": 1.775
+      },
+      "mean_true_violations_per_record": {
+        "records": 120,
+        "value": 1.725,
+        "violations": 207
+      },
+      "n_items": 120,
+      "parse_failure_rate": {
+        "denominator": 120,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 53,
+        "denominator": 120,
+        "rate": 0.44166666666666665,
+        "wilson95": [
+          0.3559974669953786,
+          0.5309547690868035
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 120,
+        "denominator": 120,
+        "rate": 1.0
+      }
+    },
+    "pending_old": {
+      "clause_accuracy": {
+        "correct": 30,
+        "denominator": 30,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 39,
+        "tp_plus_fp": 51,
+        "value": 0.7647058823529411
+      },
+      "flag_recall": {
+        "tp": 39,
+        "tp_plus_fn": 50,
+        "value": 0.78
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 51
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 51,
+        "records": 30,
+        "value": 1.7
+      },
+      "mean_true_violations_per_record": {
+        "records": 30,
+        "value": 1.6666666666666667,
+        "violations": 50
+      },
+      "n_items": 30,
+      "parse_failure_rate": {
+        "denominator": 30,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 13,
+        "denominator": 30,
+        "rate": 0.43333333333333335,
+        "wilson95": [
+          0.2737748557646652,
+          0.6080269299918639
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 30,
+        "denominator": 30,
+        "rate": 1.0
+      }
+    },
+    "scope_excluded": {
+      "clause_accuracy": {
+        "correct": 15,
+        "denominator": 15,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 22,
+        "tp_plus_fp": 23,
+        "value": 0.9565217391304348
+      },
+      "flag_recall": {
+        "tp": 22,
+        "tp_plus_fn": 30,
+        "value": 0.7333333333333333
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 23
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 23,
+        "records": 15,
+        "value": 1.5333333333333334
+      },
+      "mean_true_violations_per_record": {
+        "records": 15,
+        "value": 2.0,
+        "violations": 30
+      },
+      "n_items": 15,
+      "parse_failure_rate": {
+        "denominator": 15,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 8,
+        "denominator": 15,
+        "rate": 0.5333333333333333,
+        "wilson95": [
+          0.30116980025498397,
+          0.7519046463426261
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 15,
+        "denominator": 15,
+        "rate": 1.0
+      }
+    }
+  },
+  "by_family_id": {
+    "F005": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 40,
+        "tp_plus_fp": 43,
+        "value": 0.9302325581395349
+      },
+      "flag_recall": {
+        "tp": 40,
+        "tp_plus_fn": 50,
+        "value": 0.8
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 43
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 43,
+        "records": 25,
+        "value": 1.72
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 2.0,
+        "violations": 50
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 14,
+        "denominator": 25,
+        "rate": 0.56,
+        "wilson95": [
+          0.3706733186979878,
+          0.7333436111893266
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    },
+    "F006": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 32,
+        "tp_plus_fp": 38,
+        "value": 0.8421052631578947
+      },
+      "flag_recall": {
+        "tp": 32,
+        "tp_plus_fn": 44,
+        "value": 0.7272727272727273
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 38
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 38,
+        "records": 25,
+        "value": 1.52
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.76,
+        "violations": 44
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 12,
+        "denominator": 25,
+        "rate": 0.48,
+        "wilson95": [
+          0.30031285954112974,
+          0.6650148304964322
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    },
+    "F014": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 43,
+        "tp_plus_fp": 48,
+        "value": 0.8958333333333334
+      },
+      "flag_recall": {
+        "tp": 43,
+        "tp_plus_fn": 48,
+        "value": 0.8958333333333334
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 48
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 48,
+        "records": 25,
+        "value": 1.92
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.92,
+        "violations": 48
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 17,
+        "denominator": 25,
+        "rate": 0.68,
+        "wilson95": [
+          0.48410269273102247,
+          0.8279480969309202
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    },
+    "F015": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 30,
+        "tp_plus_fp": 38,
+        "value": 0.7894736842105263
+      },
+      "flag_recall": {
+        "tp": 30,
+        "tp_plus_fn": 36,
+        "value": 0.8333333333333334
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 38
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 38,
+        "records": 25,
+        "value": 1.52
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.44,
+        "violations": 36
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 13,
+        "denominator": 25,
+        "rate": 0.52,
+        "wilson95": [
+          0.3349851695035678,
+          0.6996871404588704
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    },
+    "F021": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 40,
+        "tp_plus_fp": 47,
+        "value": 0.851063829787234
+      },
+      "flag_recall": {
+        "tp": 40,
+        "tp_plus_fn": 50,
+        "value": 0.8
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 47
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 47,
+        "records": 25,
+        "value": 1.88
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 2.0,
+        "violations": 50
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 15,
+        "denominator": 25,
+        "rate": 0.6,
+        "wilson95": [
+          0.40739457358967,
+          0.7659669762225203
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    },
+    "F023": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 29,
+        "tp_plus_fp": 37,
+        "value": 0.7837837837837838
+      },
+      "flag_recall": {
+        "tp": 29,
+        "tp_plus_fn": 39,
+        "value": 0.7435897435897436
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 37
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 37,
+        "records": 25,
+        "value": 1.48
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.56,
+        "violations": 39
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 10,
+        "denominator": 25,
+        "rate": 0.4,
+        "wilson95": [
+          0.23403302377747973,
+          0.5926054264103301
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    },
+    "F026": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 40,
+        "tp_plus_fp": 63,
+        "value": 0.6349206349206349
+      },
+      "flag_recall": {
+        "tp": 40,
+        "tp_plus_fn": 44,
+        "value": 0.9090909090909091
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 63
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 63,
+        "records": 25,
+        "value": 2.52
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.76,
+        "violations": 44
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 8,
+        "denominator": 25,
+        "rate": 0.32,
+        "wilson95": [
+          0.17205190306907978,
+          0.5158973072689775
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 24,
+        "denominator": 25,
+        "rate": 0.96
+      }
+    },
+    "F027": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 33,
+        "tp_plus_fp": 40,
+        "value": 0.825
+      },
+      "flag_recall": {
+        "tp": 33,
+        "tp_plus_fn": 44,
+        "value": 0.75
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 40
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 40,
+        "records": 25,
+        "value": 1.6
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.76,
+        "violations": 44
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 11,
+        "denominator": 25,
+        "rate": 0.44,
+        "wilson95": [
+          0.26665638881067344,
+          0.6293266813020123
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    },
+    "F031": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 23,
+        "tp_plus_fp": 31,
+        "value": 0.7419354838709677
+      },
+      "flag_recall": {
+        "tp": 23,
+        "tp_plus_fn": 34,
+        "value": 0.6764705882352942
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 31
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 31,
+        "records": 25,
+        "value": 1.24
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.36,
+        "violations": 34
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 9,
+        "denominator": 25,
+        "rate": 0.36,
+        "wilson95": [
+          0.20247880774458224,
+          0.5548150225183514
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 24,
+        "denominator": 25,
+        "rate": 0.96
+      }
+    },
+    "F033": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 40,
+        "tp_plus_fp": 47,
+        "value": 0.851063829787234
+      },
+      "flag_recall": {
+        "tp": 40,
+        "tp_plus_fn": 43,
+        "value": 0.9302325581395349
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 47
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 47,
+        "records": 25,
+        "value": 1.88
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.72,
+        "violations": 43
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 16,
+        "denominator": 25,
+        "rate": 0.64,
+        "wilson95": [
+          0.44518497748164865,
+          0.7975211922554178
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    },
+    "F036": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 36,
+        "tp_plus_fp": 47,
+        "value": 0.7659574468085106
+      },
+      "flag_recall": {
+        "tp": 36,
+        "tp_plus_fn": 43,
+        "value": 0.8372093023255814
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 47
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 47,
+        "records": 25,
+        "value": 1.88
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 1.72,
+        "violations": 43
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 11,
+        "denominator": 25,
+        "rate": 0.44,
+        "wilson95": [
+          0.26665638881067344,
+          0.6293266813020123
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 24,
+        "denominator": 25,
+        "rate": 0.96
+      }
+    },
+    "F052": {
+      "clause_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      },
+      "flag_precision": {
+        "tp": 36,
+        "tp_plus_fp": 48,
+        "value": 0.75
+      },
+      "flag_recall": {
+        "tp": 36,
+        "tp_plus_fn": 50,
+        "value": 0.72
+      },
+      "invented_flags": {
+        "count": 0,
+        "flags_raised": 48
+      },
+      "mean_flags_raised_per_record": {
+        "flags": 48,
+        "records": 25,
+        "value": 1.92
+      },
+      "mean_true_violations_per_record": {
+        "records": 25,
+        "value": 2.0,
+        "violations": 50
+      },
+      "n_items": 25,
+      "parse_failure_rate": {
+        "denominator": 25,
+        "failures": 0,
+        "rate": 0.0
+      },
+      "pass": {
+        "count": 9,
+        "denominator": 25,
+        "rate": 0.36,
+        "wilson95": [
+          0.20247880774458224,
+          0.5548150225183514
+        ]
+      },
+      "revision_accuracy": {
+        "correct": 25,
+        "denominator": 25,
+        "rate": 1.0
+      }
+    }
+  },
+  "denominators": {
+    "excluded": "nothing: parse failures count as failures; no attempt is dropped",
+    "greedy_attempts": 300,
+    "items": 300,
+    "sampled_attempts": 1200
+  },
+  "greedy": {
+    "clause_accuracy": {
+      "correct": 300,
+      "denominator": 300,
+      "rate": 1.0
+    },
+    "flag_precision": {
+      "tp": 422,
+      "tp_plus_fp": 527,
+      "value": 0.8007590132827325
+    },
+    "flag_recall": {
+      "tp": 422,
+      "tp_plus_fn": 525,
+      "value": 0.8038095238095239
+    },
+    "invented_flags": {
+      "count": 0,
+      "flags_raised": 527
+    },
+    "mean_flags_raised_per_record": {
+      "flags": 527,
+      "records": 300,
+      "value": 1.7566666666666666
+    },
+    "mean_true_violations_per_record": {
+      "records": 300,
+      "value": 1.75,
+      "violations": 525
+    },
+    "n_items": 300,
+    "parse_failure_rate": {
+      "denominator": 300,
+      "failures": 0,
+      "rate": 0.0
+    },
+    "pass": {
+      "count": 145,
+      "denominator": 300,
+      "rate": 0.48333333333333334,
+      "wilson95": [
+        0.4273544128335898,
+        0.5397336862072283
+      ]
+    },
+    "revision_accuracy": {
+      "correct": 297,
+      "denominator": 300,
+      "rate": 0.99
+    }
+  },
+  "provenance": {
+    "adapter_weights_sha256": "07572fdb39f387a46e03b2aff8684170fade3a02061aa65bcede278dbef334cb",
+    "container_image_digest": null,
+    "grader_hash": "0c618dce2b27d09a8dba227da3d7da21d6347a6f997c13ad2f4200c154f7b304",
+    "grader_version": "1.0.0",
+    "harness_sha256": "9d52a460b6062b0bb3783b8161331cc34a7ba3570a65746fc0fc19a1598ba434",
+    "harness_version": "1.1.0",
+    "k": 4,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "reward_version_graded": "v1",
+    "run_name": "heldout_7b_sft_nf4",
+    "seed": 1234,
+    "split": "heldout",
+    "split_sha256": "4b02c02614ec9375c89ad2aad78c73c821f57fe7acc28bf396dccce8b05078d6",
+    "temperature": 0.2
+  },
+  "sampled": {
+    "k": 4,
+    "mean_pass": {
+      "count": 575,
+      "denominator": 1200,
+      "rate": 0.4791666666666667
+    },
+    "parse_failure_rate": {
+      "denominator": 1200,
+      "failures": 0,
+      "rate": 0.0
+    },
+    "pass_at_k": {
+      "denominator": 300,
+      "items_with_any_pass": 162,
+      "rate": 0.54
+    },
+    "pass_pow_k": {
+      "denominator": 300,
+      "items_with_all_pass": 125,
+      "rate": 0.4166666666666667
+    }
+  },
+  "truncated_attempts": {
+    "count": 0,
+    "denominator": 1500,
+    "rate": 0.0
+  }
+}

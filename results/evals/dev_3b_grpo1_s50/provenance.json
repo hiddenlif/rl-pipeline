@@ -1,0 +1,59 @@
+{
+  "adapter": {
+    "path": "../checkpoints/grpo_v1/checkpoint-50",
+    "weights_file": "adapter_model.safetensors",
+    "weights_sha256": "95ddc8737a59831030944afe2d06a968786f131954fb3d4a21859ab66bc2f49e"
+  },
+  "backend": "vllm",
+  "cli_args": {
+    "adapter": "../checkpoints/grpo_v1/checkpoint-50",
+    "backend": "vllm",
+    "cmd": "generate",
+    "fake_completions": null,
+    "k": 4,
+    "limit": null,
+    "max_tokens": 768,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "out": "runs/dev_3b_grpo1_s50",
+    "quantization": "none",
+    "seed": 1234,
+    "split": "dev",
+    "temperature": 0.2
+  },
+  "generated_at_utc": "2026-11-23T04:44:16Z",
+  "grader": {
+    "hash": "0c618dce2b27d09a8dba227da3d7da21d6347a6f997c13ad2f4200c154f7b304",
+    "version": "1.0.0"
+  },
+  "harness": {
+    "sha256": "9d52a460b6062b0bb3783b8161331cc34a7ba3570a65746fc0fc19a1598ba434",
+    "version": "1.1.0"
+  },
+  "k": 4,
+  "libraries": {
+    "torch": "2.11.0+cu129",
+    "transformers": "5.24.0",
+    "vllm": "0.24.0+cu129",
+    "vllm_env": {
+      "VLLM_USE_FLASHINFER_SAMPLER": "0"
+    }
+  },
+  "max_tokens": 768,
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": {
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "source": "hf cache refs/main"
+  },
+  "quantization": null,
+  "run_name": "dev_3b_grpo1_s50",
+  "seed": 1234,
+  "split": {
+    "item_ids_sha256": "d1c01f1991636272227a02c52afbe36415e9e86afdb8a94523c74100a74da5ad",
+    "limit": null,
+    "n_items": 200,
+    "name": "dev",
+    "path": "splits/dev.jsonl",
+    "sha256": "fc50c114513ffc1b75d76b653114956920e3e1bbc8e440659005d2e29eab13db"
+  },
+  "temperature": 0.2
+}
