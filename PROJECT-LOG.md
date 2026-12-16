@@ -543,3 +543,8 @@ Reading (Opus):
 **Decision status.** Kalif has not chosen a temperature (answered "Not yet" on 2026-12-16). No smoke run and no GRPO run 2. The repo shows no work by Sol since the handoff.
 
 **Status report.** `docs/STATUS-REPORT-2026-12-16.pdf`, 5 pages, covers both projects: what, why, status and remaining steps. Its result tables were checked against the run summaries.
+
+**GitHub copy (Kalif's request, 2026-12-16).** Private repository `hiddenlif/rl-pipeline`.
+- GitHub blocked the first push because the commits carried Kalif's private email. Kalif chose to hide it, so all 10 commits were rewritten with GitHub's no-reply address. Files, dates, names and messages were verified identical.
+- Every commit ID changed. Entries above and the checkpoint manifests use the original IDs; `docs/COMMIT-MAP.md` maps them. The original history is kept on this PC only.
+- `runs/` and `checkpoints/` are gitignored, so the trained adapters and raw outputs are not on GitHub. Held-out items are in the repo, which is one reason it must stay private.
