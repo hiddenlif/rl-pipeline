@@ -1,4 +1,4 @@
-"""Build Project 1 episode specs and input bundles from dev items.
+"""Build Project 1 episode specs and input bundles from dev, train and train_hardneg items.
 
 Layout (content-addressed, see worker.bundle_dir):
   <bundles_root>/<sha256 hex of bundle.json>/bundle.json   mounted read-only into the container
@@ -9,7 +9,8 @@ deterministically, and the spec's input_bundle_hash is sha256 over those exact b
 inside the bundle, so the same item run against a different served model is a different bundle and a
 different episode.
 
-Only the dev split can be loaded here. The held-out split is touched only by the frozen eval harness.
+Only the dev, train and train_hardneg splits can be loaded here. The held-out split is touched only by the
+frozen eval harness.
 """
 from __future__ import annotations
 
@@ -34,17 +35,22 @@ DEFAULT_SEED = 1234
 DEFAULT_PARAMS = {"mode": "chat", "temperature": 0.0, "max_tokens": 768}
 
 
+LOADABLE_SPLITS = ("dev", "train", "train_hardneg")
+
+
 def load_items(split: str = "dev", limit: int | None = None, p1_dir: Path = P1_DIR) -> list[dict]:
-    if split != "dev":
-        raise ValueError(f"p1_episodes loads the dev split only (asked for {split!r}); held-out data is "
-                         "touched only by the frozen evaluation harness")
+    """Items of the dev, train or train_hardneg split. The held-out split is refused before any file is
+    opened; every item must carry the split it was loaded as."""
+    if split not in LOADABLE_SPLITS:
+        raise ValueError(f"p1_episodes cannot load split {split!r}: only {list(LOADABLE_SPLITS)}. Held-out data "
+                         "is touched only by the frozen evaluation harness")
     items = []
-    with open(Path(p1_dir) / "splits" / "dev.jsonl", encoding="utf-8") as f:
+    with open(Path(p1_dir) / "splits" / f"{split}.jsonl", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 it = json.loads(line)
-                if it.get("split") != "dev":
-                    raise ValueError(f"item {it.get('id')} in dev.jsonl has split {it.get('split')!r}")
+                if it.get("split") != split:
+                    raise ValueError(f"item {it.get('id')} in {split}.jsonl has split {it.get('split')!r}")
                 items.append(it)
                 if limit is not None and len(items) >= limit:
                     break
@@ -91,7 +97,9 @@ def build_episode(item: dict, *, bundles_root: str | Path, image_digest: str, mo
             raise RuntimeError(f"bundle dir {d} holds different bytes than its name says")
     else:
         (d / "bundle.json").write_bytes(raw)
-    (d / "truth.json").write_text(json.dumps({"item_id": item["id"], "truth": item["truth"]},
+    # host only. `tags` is what the exporter checks and records; the container never sees this file.
+    tags = {"split": item.get("split"), "family_id": item.get("family_id"), "case_type": item.get("case_type")}
+    (d / "truth.json").write_text(json.dumps({"item_id": item["id"], "truth": item["truth"], "tags": tags},
                                              sort_keys=True, ensure_ascii=False))
     return {"task_id": item["id"], "input_bundle_hash": h, "image_digest": image_digest,
             "model_id": model_id, "model_revision": model_revision, "adapter_sha256": adapter_sha,

@@ -12,23 +12,28 @@
 # frozen harness builds SamplingParams explicitly and never sees them; without this flag greedy server
 # output differs from the harness from the first tokens on (found in the first smoke run).
 #
+# --no-prefix-cache: turn off vLLM's reuse of earlier prompts. Needed for scale_run.py bench, which runs the same
+# items twice: with the cache on, the second run (concurrency 4) would be sped up by the first.
+#
 # Runs in the foreground (exec), so start it in tmux or with nohup. The model is looked up in the local HF
 # cache only (HF_HUB_OFFLINE=1 unless you override it). The served model name defaults to MODEL; with
 # --lora, the request's "model" field selects the adapter by NAME.
 set -euo pipefail
 
-MODEL="${1:?usage: serve_model.sh MODEL [--port N] [--served-name NAME] [--lora NAME=PATH] [--quantization Q]}"
+MODEL="${1:?usage: serve_model.sh MODEL [--port N] [--served-name NAME] [--lora NAME=PATH] [--quantization Q] [--no-prefix-cache]}"
 shift
 PORT=8000
 SERVED=""
 LORA=""
 QUANT=""
+NOCACHE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --port) PORT="$2"; shift 2 ;;
     --served-name) SERVED="$2"; shift 2 ;;
     --lora) LORA="$2"; shift 2 ;;
     --quantization) QUANT="$2"; shift 2 ;;
+    --no-prefix-cache) NOCACHE=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -42,6 +47,7 @@ export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
 ARGS=(serve "$MODEL" --host 127.0.0.1 --port "$PORT" --max-model-len 4096
       --gpu-memory-utilization 0.85 --seed 1234 --served-model-name "${SERVED:-$MODEL}"
       --generation-config vllm)
+[[ -n "$NOCACHE" ]] && ARGS+=(--no-enable-prefix-caching)
 [[ -n "$QUANT" ]] && ARGS+=(--quantization "$QUANT")
 if [[ -n "$LORA" ]]; then
   ARGS+=(--enable-lora --lora-modules "$LORA" --max-lora-rank 16)

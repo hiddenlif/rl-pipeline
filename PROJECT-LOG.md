@@ -621,3 +621,19 @@ Tests: `p2_pipeline/tests/test_failure_injection.py`, written before any fix. Re
 - **Trial run:** `run_grpo_v2.sh grpo_v2_smoke`, 20 steps, exit 0, 18.6 minutes. Started from SFT `5ddd2634…`, 2,040 rows (1,800 + 240, both hashes checked), reward v2 on all 640 answers, 0 unparsed, 0 at the length limit, GPU peak 14,977 of 16,311 MiB. 1.69 flags per record, 58% of violations caught, 6 of 80 groups without a reward spread. Within all stop limits.
 - **Run 2:** `tmux` session `grpo2`, `bash p1_rl/run_grpo_v2.sh`, config `grpo_v2.yaml`, 510 steps. `guard_grpo_v2.sh` runs beside it and interrupts training if a limit in RUN2_PLAN.md section 3 is hit.
 - Other work of Kalif's shares the PC during this run (CPU and memory, not the GPU), so it may run slower than run 1.
+
+## 2026-12-16 — P2 Stage 5, the exporter, and the Stage 6 scripts (Sonnet, reviewed by Opus)
+
+Contract: `p2_pipeline/EXPORT_SPEC.md` (Opus). Files: `export.py`, `train_on_export.py`, `scale_run.py`, `p1_repriced.py`, and tests.
+
+- **Reads the ledger only.** The exporter follows two pointers per episode, the answer and the prompt, and checks each against the ledger's hash. A bad pointer aborts the export and leaves no file. It never lists a directory.
+- **Nothing disappears.** `episodes.jsonl` plus `not_exported.jsonl` always equals the batch. Infrastructure failures and unscored episodes are listed with their cause. The report puts the rate over all episodes beside the rate over graded ones.
+- **Splits.** `p1_episodes.load_items` now also loads `train` and `train_hardneg`; held-out is still refused before any file is opened. `train_on_export.py` refuses anything but a `train` export, so nothing trains on dev.
+- `bundle.json` bytes are unchanged (a test pins one hash), so episode identity is unchanged. `truth.json`, which the container never sees, gained the slice tags.
+
+Review (Opus):
+- Read every script. Ran the full suite: `pytest p2_pipeline/tests -q` gives 148 passed, 0 containers left.
+- Nine deliberate bugs, one at a time, each caught by a test: answer hash, prompt hash or split not checked; agent failures dropped; failures hidden from the denominator; a grader error's cause lost; test jobs reported as real; training on an edited export; a changed plan resuming an old batch.
+- Fixed: six files had Windows line endings.
+- Fixed: the speed comparison ran the same items twice against one server, so vLLM's prompt cache would have sped up the second run (concurrency 4). `serve_model.sh --no-prefix-cache` turns the cache off for it.
+- Not yet run: the export-trains job, the speed comparison and the 200-episode run. They need the GPU, after run 2.

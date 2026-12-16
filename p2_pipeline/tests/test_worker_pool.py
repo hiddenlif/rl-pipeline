@@ -233,7 +233,7 @@ def test_container_sees_only_bundle_json_and_bundle_has_no_truth(led, client, im
 
 
 def test_p1_loader_refuses_heldout():
-    with pytest.raises(ValueError, match="dev split only"):
+    with pytest.raises(ValueError, match="frozen evaluation harness"):
         P1E.load_items("heldout")
 
 
