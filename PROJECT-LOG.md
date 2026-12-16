@@ -637,3 +637,21 @@ Review (Opus):
 - Fixed: six files had Windows line endings.
 - Fixed: the speed comparison ran the same items twice against one server, so vLLM's prompt cache would have sped up the second run (concurrency 4). `serve_model.sh --no-prefix-cache` turns the cache off for it.
 - Not yet run: the export-trains job, the speed comparison and the 200-episode run. They need the GPU, after run 2.
+
+## 2026-12-16 — P1 Stage 6, run 2 training finished (written before any dev or held-out score existed)
+
+- **Training:** 510 steps, exit 0, 7.3 hours, GPU peak 15,325 of 16,311 MiB. 16,320 answers, all scored with reward v2. Final adapter sha256 `b96c8137…`. No stop limit was hit in any of the 25 complete blocks.
+- **False flags fell.** Training answers, steps 1-50 to steps 451-510: false flags per record 0.43 to 0.27, correct flags 1,775/2,463 to 2,315/2,839, violations caught 1,775/3,016 to 2,315/3,272. Run 1 rose above 3 false flags per record by step 100.
+- **A new failure appeared: "the newer revision always governs".** Right revision on training answers, by case type:
+
+| case type (revision that governs) | steps 1-50 | 201-250 | 351-400 | 401-450 | 451-510 |
+|---|---|---|---|---|---|
+| date trap (new, by early adoption) | 80/176 | 134/192 | 217/240 | 157/160 | 232/232 |
+| pending (old) | 112/152 | 50/152 | 38/144 | 0/120 | 0/168 |
+| old by date (old) | 461/464 | 454/456 | 369/424 | 309/392 | 338/624 |
+
+  The answers state false date comparisons to fit, such as "executed on 2021-01-18 ... after the Rev 04 effective date of 2022-02-22".
+- **The stop limits did not cover this.** They watch flags, violations caught and parsing, not the revision.
+- **Answers stopped varying.** Groups of 8 with identical text: 11/200 in steps 1-50, 151/240 in steps 451-510. A group with one reward value teaches GRPO nothing, so a wrong rule that fills a group is no longer corrected.
+- **Prediction:** on dev, date traps improve, pending items fail on the revision, old-by-date items get worse late in training, and the last checkpoints score below the best earlier one.
+- **No change of plan:** RUN2_PLAN.md section 4 scores the final adapter on held-out, once. An earlier checkpoint is not swapped in.
