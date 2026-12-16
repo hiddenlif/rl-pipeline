@@ -508,7 +508,7 @@ Run 2 plumbing (Sonnet, reviewed):
 | 0.9 | hard neg | 64 | 3.1% | 76.6% | 92.2% | 71.9% | +0.820 | 59.4% | 7.2% |
 
 - Revision accuracy on the early_after_approval hard negatives is about 42% at either temperature. The SFT start mostly picks the old revision on these traps, as Stage 4 found.
-- Pass needs the near-limit flags right as well, and that is what keeps passes rare.
+- Pass needs the near-limit flags right as well, and that is what keeps passes rare. **[Wrong. Corrected 2026-12-16, see that entry.]**
 
 **The rule fires its stop branch.** At 0.9, hard-negative no-pass is 76.6%, over the 50% threshold. 0.7 does not clear it either (71.9%). Both temperatures are well under the 25% zero-variance threshold on both sources.
 
@@ -523,3 +523,23 @@ Reading (Opus):
 - Kalif asked for the work to be handed off in its current state to ChatGPT Sol 6.2 (high effort). Claude Opus wrote `HANDOFF-2026-12-08.md` at the repo root: rules, status, uncommitted files, the open temperature decision and the next steps.
 - Repo state at handoff: unchanged since 2026-11-23 until Kalif asked for a commit. Commits `42af048` (P1 Stages 3–4) and `16e36b7` (P1 Stage 5, log, handoff) were made after both test suites passed (p1_rl 86, p2_pipeline 46). No GRPO run 2, no smoke run.
 - The temperature decision (§5 of the handoff) was still open at handoff.
+
+## 2026-12-16 — Correction to the Stage 5 probe reading, status report (Opus)
+
+**Correction.** The 2026-11-23 probe reading said near-limit flags keep hard-negative passes rare. The probe's own data does not support that. Both temperatures pooled, SFT 3B, nothing excluded:
+
+| slice | attempts | pass | right revision | pass given right revision |
+|---|---|---|---|---|
+| hard negatives, near_limit | 576 | 56 = 9.7% | 58.0% | 16.8% |
+| hard negatives, normal values | 448 | 27 = 6.0% | 63.2% | 9.5% |
+| all hard negatives | 1,024 | 83 = 8.1% | 617 = 60.3% | 83/617 = 13.5% |
+| train | 1,024 | 337 = 32.9% | 973 = 95.0% | 337/973 = 34.6% |
+
+- The near_limit items pass slightly more often than the normal ones. This is 36 and 28 items, so the difference itself is not a finding.
+- Passes are rare for two reasons: the revision is wrong more often, and the flags are wrong more often even when the revision is right. The clause is right on every attempt with the right revision. Why the flags fail more often than on train is not known.
+- Consequence for the open decision: dropping the near_limit half is unlikely to clear the no-pass threshold. The recommendation to keep 0.9 stands on the reward variance (62/64 hard-negative groups at 0.9), not on the near-limit explanation.
+- Source: `p1_rl/runs/stage5_temp_probe/completions.jsonl`, re-graded with grader 1.0.0.
+
+**Decision status.** Kalif has not chosen a temperature (answered "Not yet" on 2026-12-16). No smoke run and no GRPO run 2. The repo shows no work by Sol since the handoff.
+
+**Status report.** `docs/STATUS-REPORT-2026-12-16.pdf`, 5 pages, covers both projects: what, why, status and remaining steps. Its result tables were checked against the run summaries.
