@@ -2,7 +2,8 @@
 
 run_batch:
   1. reconcile_orphans (claims with no result past deadline + grace become `crash`, so their episodes
-     become retryable and nothing stays lost);
+     become retryable and nothing stays lost), then remove containers left behind by a pool that died
+     (sweep_stale_containers);
   2. queues every episode of the batch whose outcome is not_started or retry_pending;
   3. claims attempts (at most `concurrency` in flight) and runs each on a thread; when an attempt ends
      in a state its policy retries, the episode goes back to the queue, and claim_attempt decides whether
@@ -73,6 +74,24 @@ def _record_crash_if_open(led, attempt_id: str, cause: str) -> bool:
         return False
 
 
+def sweep_stale_containers(led, client) -> list[str]:
+    """Remove containers whose attempt already has a result in this ledger. Returns their attempt ids.
+
+    A worker removes its container before it records the result, so a container that outlives its result
+    belongs to a worker that died (SIGKILL, reboot) and whose attempt the reconciler closed. Attempts with
+    no result yet may be live in another pool and are left alone, as are attempts this ledger does not know."""
+    swept = []
+    for c in client.containers.list(all=True, filters={"label": LABEL_ATTEMPT}):
+        aid = c.labels.get(LABEL_ATTEMPT)
+        if aid and led.get_result(aid) is not None:
+            try:
+                c.remove(force=True)
+                swept.append(aid)
+            except docker.errors.DockerException as e:
+                log.warning("could not remove stale container %s of %s: %r", c.id[:12], aid, e)
+    return swept
+
+
 def run_batch(ledger, batch_id: str, *, outputs_root, bundles_root=None, bundle_resolver=None,
               docker_client=None, concurrency: int = 4, model_url: str = "", mem_limit: str = "2g",
               cpus: float = 1.0, network_mode: str = "none", grace_s: float = DEFAULT_GRACE_S,
@@ -93,6 +112,14 @@ def run_batch(ledger, batch_id: str, *, outputs_root, bundles_root=None, bundle_
     reconciled = led.reconcile_orphans(grace_s)
     if reconciled:
         log.info("reconciled %d orphaned attempt(s) as crash: %s", len(reconciled), reconciled)
+
+    try:
+        swept = sweep_stale_containers(led, client)
+    except docker.errors.DockerException as e:  # cleanup must not stop the run; attempts record their own errors
+        swept = []
+        log.warning("stale-container sweep failed: %r", e)
+    if swept:
+        log.info("removed %d container(s) left by a dead pool: %s", len(swept), swept)
 
     outcomes = led.episode_outcomes(report_grader_version, batch_id)
     queue = deque(o["spec_hash"] for o in outcomes if o["outcome"] in ("not_started", "retry_pending"))
@@ -176,6 +203,7 @@ def run_batch(ledger, batch_id: str, *, outputs_root, bundles_root=None, bundle_
     report["pool"] = {"pool_id": pool_id, "concurrency": concurrency, "wall_s": round(time.monotonic() - t_start, 2),
                       "attempts_run": state["attempts_run"], "max_in_flight": state["max_in_flight"],
                       "interrupted": interrupted, "reconciled_orphans": reconciled,
+                      "stale_containers_removed": swept,
                       "episodes_in_flight_elsewhere": len(foreign)}
     return report
 

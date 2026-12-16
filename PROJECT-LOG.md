@@ -594,3 +594,24 @@ Both temperatures clear, so the rule picks **0.9**, equal to run 1. Both v2 conf
 Not adopted now: paired one-feature variants of the hard items, and a continued-SFT control. A third run with v2 and no hard negatives is to be decided after run 2.
 
 Tools: `ranking_check.py`, `watch_run.py` (stop limits; on run 1's rollouts it stops at step 40), `family_interval.py`. Tests: `pytest p1_rl/tests -q` gives 103 passed.
+
+## 2026-12-16 — P2 Stage 4, failure injection (Opus)
+
+Tests: `p2_pipeline/tests/test_failure_injection.py`, written before any fix. Real containers running the agent's test modes; no model.
+
+| injected | what the ledger shows |
+|---|---|
+| pool SIGKILLed with 2 attempts running, then resumed | both recorded as `crash`, rerun, each episode counted once; infra rate 2/7 |
+| killed after the result row was inserted, before the commit | no row left; attempt closed as `crash` and rerun |
+| killed just after the commit | result kept; not rerun |
+| two pools on one batch at the same time | 8 episodes, 8 attempts, both pools did work |
+| Docker refuses the first 2 containers | 2 `crash`, retried, all 3 pass |
+| grader SIGKILLed while writing score 3 of 4 | 2 scores kept unchanged, the other 2 written on rerun |
+| 24 mixed episodes (wrong answers, bad exits, no output, hangs, out of memory, grader bugs) | pass 11, agent failure 6, infra failure 4, unscored 3 = 24; infra rate 11/31 attempts, grader error rate 3/20 |
+| rescored with a second grader version | scores added, none changed; 17 paired, 0 flips, 3 unscored pairs |
+
+**Defect found and fixed.** Counting was right in every case. But a pool that died left its containers behind for good, still running if their job was. `pool.sweep_stale_containers` now runs at the start of every batch. It removes a container only if this ledger already holds a result for its attempt, so another pool's live work and other ledgers' containers are left alone (tested).
+
+`pytest p2_pipeline/tests -q`: 54 passed, 0 pipeline containers left. The stop condition (double count or lost attempt) does not fire.
+
+**Engine note.** Docker Desktop (29.10.1) started itself after the PC's restart on 2026-12-15 and owns the socket again. It is running other work of Kalif's, and switching back needs `wsl --shutdown`, which would kill training. These tests therefore ran on Desktop. The scale run will record which engine it uses.
