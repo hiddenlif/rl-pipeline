@@ -218,6 +218,37 @@ def fig_overview(t, th):
     s.save("overview", th)
 
 
+def fig_pipeline(t, th):
+    s = Svg(t, 236, "Episode pipeline", "A worker pool starts one container per attempt. Containers ask the model server for answers. Results go to the ledger. The grader scores after exit and the exporter reads the ledger only.")
+
+    def box(x, y, a, b, w=148, mark="axis"):
+        s.b.append(f'<rect x="{x}" y="{y}" width="{w}" height="66" rx="8" fill="{t["card"]}"/>')
+        s.b.append(f'<rect x="{x + 14}" y="{y + 12}" width="22" height="4" rx="2" fill="{t[mark]}"/>')
+        s.text(x + 14, y + 36, a, 14, weight=600)
+        s.text(x + 14, y + 53, b, 12, "sub")
+
+    def arrow(x1, y1, x2, y2, both=False):
+        s.line(x1, y1, x2, y2, "sub", 1.5)
+        dx, dy = (x2 > x1) - (x2 < x1), (y2 > y1) - (y2 < y1)
+        for x, y, d in [(x2, y2, 1)] + ([(x1, y1, -1)] if both else []):
+            u, v = dx * d * 5, dy * d * 5
+            s.b.append(f'<path d="M{x - u - v:.1f} {y - v - u:.1f}L{x:.1f} {y:.1f}L{x - u + v:.1f} {y - v + u:.1f}" fill="none" stroke="{t["sub"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>')
+
+    xs = [28 + i * 169 for i in range(5)]
+    box(xs[0], 28, "Episode list", "hashed and fixed")
+    box(xs[1], 28, "Worker pool", "retries as new rows")
+    box(xs[2], 28, "Container", "one per attempt")
+    box(xs[3], 28, "Ledger", "rows only added", mark="run2")
+    box(xs[4], 28, "Exporter", "data and reports")
+    box(xs[2], 142, "Model server", "answers requests")
+    box(xs[3], 142, "Grader", "scores after exit")
+    for i in range(4):
+        arrow(xs[i] + 151, 61, xs[i + 1] - 4, 61)
+    arrow(xs[2] + 74, 98, xs[2] + 74, 138, both=True)
+    arrow(xs[3] + 74, 98, xs[3] + 74, 138, both=True)
+    s.save("pipeline", th)
+
+
 def banner():
     """Title banner. The two lines are the real pass rates of both RL runs, on one scale."""
     c = load("training_curves.json")
@@ -242,6 +273,6 @@ def banner():
 if __name__ == "__main__":
     banner()
     for name, theme in THEMES.items():
-        for f in (fig_overview, fig_results, fig_training, fig_intervals, fig_cases, fig_shortcut):
+        for f in (fig_overview, fig_results, fig_training, fig_intervals, fig_cases, fig_shortcut, fig_pipeline):
             f(theme, name)
     print("wrote", len(list(OUT.glob("*.svg"))), "files to", OUT)

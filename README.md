@@ -131,19 +131,12 @@ No SOP family appears in more than one split. The full contract is in [TASK_SPEC
 
 ## The episode pipeline
 
-The second half of this repository runs model attempts at scale and keeps an honest count of them. Each attempt runs in its own container. Grading starts only after the container exits. A ledger that only accepts new rows records every attempt, including crashes and timeouts.
+The second half of this repository runs model attempts at scale and keeps a complete count of them. Each attempt runs in its own container. Grading starts only after the container exits. A ledger that only accepts new rows records every attempt, including crashes and timeouts.
 
-```mermaid
-flowchart LR
-    A[Episode specs] --> B[Worker pool]
-    B --> C[One container<br/>per attempt]
-    C --> D[Model server]
-    C --> E[(Ledger)]
-    E --> F[Grader<br/>after exit]
-    F --> E
-    E --> G[Exporter]
-    G --> H[Training data<br/>and run reports]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/pipeline-dark.svg">
+  <img src="docs/figures/pipeline-light.svg" alt="The worker pool starts one container per attempt. Each container asks the model server for an answer. Results go to the ledger. The grader scores after the container exits and the exporter reads the ledger only." width="100%">
+</picture>
 
 | Check | Result |
 |:--|:--|
