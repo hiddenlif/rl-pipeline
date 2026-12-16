@@ -699,4 +699,5 @@ Review (Opus):
 - Kalif asked for tools that improve how the repository looks. Added Shields.io badges to the front page and model card, in the figure colors.
 - Added `.github/workflows/tests.yml`, which feeds the test status badge. It runs both test folders on GitHub's machines after each code push, with the packages in `requirements-ci.txt`. It does not download the model weights.
 - Rejected: profile stats cards (they would show 0 stars and 0 forks), Figma, Chromatic and Vercel or Netlify (the repository has no app or design file).
-- First run on GitHub failed: Docker Hub refused the base image (too many requests from a shared address). 103 of 103 Project 1 tests ran clean, 125 of 148 Project 2 tests passed and the 23 that need the image did not run. The workflow now pulls the same image from a mirror.
+- First run on GitHub failed: Docker Hub refused the base image (too many requests from a shared address). The Project 1 tests passed, 125 of 148 Project 2 tests passed and the 23 that need the image did not run. The workflow now pulls the same image from a mirror.
+- Second run on GitHub, commit `50c7b24`: 103 passed in Project 1 and 148 passed in Project 2, none skipped. Run 49900451556. Both pages checked on GitHub and every badge loads.
