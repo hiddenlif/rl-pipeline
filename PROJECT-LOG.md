@@ -668,3 +668,14 @@ Review (Opus):
 - `inspect_run.py` now also loads `train_hardneg`, so it can audit run 2's training answers.
 - **Reports:** `p1_rl/reports/stage6_grpo2.md`, `stage7_failure_families.md` (the brief's one-page write-up), `stage6_grpo2_sample.json`.
 - **Next change, if Project 1 continues:** SFT demonstrations that write out every comparison, reward v2 unchanged, with a stop limit on the right revision per case type.
+
+## 2026-12-16 — P2 Stage 6, scale run, speed test and export check (Opus)
+
+- **Commands:** `serve_model.sh Qwen/Qwen2.5-3B-Instruct --lora sft=... --no-prefix-cache`; `scale_run.py bench` twice (second with `--workdir p2_pipeline/runs/stage6/repeat`); `scale_run.py scale`; `train_on_export.py p2_pipeline/runs/stage6/bench/export_c4 --steps 5`. All exit 0.
+- **Scale:** 200 episodes, 200 attempts, 0 lost, 0 infrastructure failures, 374 s at concurrency 4. Untouched model 14/100, SFT 25/100. The two grader versions agree on 200/200.
+- **Against the frozen harness:** pass or fail agrees on 91/100 and 99/100. Direct requests to the server differ from the harness as much as the pipeline does, so the cause is request batching on the server.
+- **Speed:** 179.7 s to 112.3 s, then 177.3 s to 49.6 s. One 72.8 s stall explains the first. Other work loaded the PC throughout.
+- **Export trains:** 11 passing rows of 40, 5 steps, inputs unchanged by hash.
+- **Report:** `p2_pipeline/reports/stage6_scale_run.md`.
+- Engine: Docker Desktop, left running because Kalif's other work uses it.
+- Both projects' planned stages are complete.
