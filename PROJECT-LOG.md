@@ -548,3 +548,49 @@ Reading (Opus):
 - GitHub blocked the first push because the commits carried Kalif's private email. Kalif chose to hide it, so all 10 commits were rewritten with GitHub's no-reply address. Files, dates, names and messages were verified identical.
 - Every commit ID changed. Entries above and the checkpoint manifests use the original IDs; `docs/COMMIT-MAP.md` maps them. The original history is kept on this PC only.
 - `runs/` and `checkpoints/` are gitignored, so the trained adapters and raw outputs are not on GitHub. Held-out items are in the repo, which is one reason it must stay private.
+
+**Backup (2026-12-16).** `rl-pipeline-backup-2026-12-16.zip`, 298 MB, sha256 `851932ba5c4d861a483030d54c3b469d7531b8ff7eb4f8a367d2514f7a3959c7`. Built in the Windows Downloads folder for Kalif to move to Google Drive.
+- Holds the three final adapters (sft_3b, sft_7b, grpo_v1) with their records, all of `p1_rl/runs/` and `p2_pipeline/runs/`, a bundle of `main`, SHA256SUMS and restore steps in README.txt.
+- Leaves out grpo_v1's in-between checkpoints with their optimizer states, and the `sft_start` weights (same sha256 prefix as sft_3b, `5ddd2634`). The base models can be downloaded again.
+- Restore test from a fresh unpack: 291/291 checksums match, files identical to the originals, the three adapters open, `pytest p1_rl/tests -q` gives 86 passed in the restored copy.
+- Make a new one after GRPO run 2.
+
+## 2026-12-16 — Outside review (Astra), new run 2 rule, temperature decided (Opus)
+
+Kalif had the status report reviewed by another model (Astra 6.3). It saw the report only, no code or data. Kalif approved acting on it, then asked for both projects to be carried to completion.
+
+**Main point of the review:** hold run 2 until reward v2 is shown to rank answers well within each group of eight. Checked first on the old probe's saved answers, then on fresh prompts under a rule fixed in advance.
+
+Saved probe answers, both temperatures:
+- In the 123 groups with a passing answer, v2 puts a pass alone on top in 123. v1 does so in 41 and ties it with a wrong answer in 82.
+- Errors with the right revision, hard negatives (617 attempts): 83 pass, 192 false flags only, 137 missed only, 205 both. No wrong clause and no parse failure. Train has the same error types at lower rates.
+
+**Rule:** `p1_rl/RUN2_PLAN.md`, sha256 `4254ef0161328217609d00929bf7608b91849fbc8a2079a48e7f9155a7f49c6d`, written before the fresh answers were generated. It replaces the 2026-11-23 temperature rule, whose stop stands as recorded. It also fixes run 2's held-out targets and live stop limits.
+
+**Fresh check:** `p1_rl/tools/ranking_check.py generate|grade`, output `p1_rl/runs/stage5_ranking_check/`. 64 train and 64 hard-negative prompts, none from the first probe, 2,048 answers, 0 unparsed, 0 at the length limit. Intervals resample SOP families.
+
+| condition | 0.7 | 0.9 |
+|---|---|---|
+| 1. groups with a spread of rewards, train / hard | 60/64, 64/64 | 62/64, 64/64 |
+| 2. a pass alone on top, where one exists | 69/69 | 64/64 |
+| 3. hard groups with no pass: top pick minus group average, false flags | -0.44 [-0.59, -0.31] | -0.57 [-0.73, -0.42] |
+| 3. missed violations | -0.16 [-0.27, -0.04] | -0.29 [-0.43, -0.15] |
+| 3. right revision | +0.22 [+0.11, +0.33] | +0.21 [+0.13, +0.31] |
+| 4. right revision favoured in mixed hard groups | 42/46 | 44/47 |
+| 5. flags correct on hard answers with the right revision | 379/633 | 340/578 |
+| no passing answer, hard (reported, not a gate) | 37/64 | 40/64 |
+
+Both temperatures clear, so the rule picks **0.9**, equal to run 1. Both v2 configs already held 0.9; only the comment changed.
+
+**Corrections from the review:**
+- The success threshold "62.7% precision" was rounded up past SFT's own 62.657%. Targets now use 349/557.
+- Earlier intervals resampled items. `p1_rl/tools/family_interval.py` resamples the 12 SOP families, from the harness's own per-family counts: SFT vs base +11.7 points [+4.7, +18.3]; run 1 vs SFT -23.3 [-30.0, -17.0]. Both conclusions hold.
+- Paired counts, both pass / gained / lost / both fail: SFT vs base 12/59/24/205; run 1 vs SFT 0/1/71/228.
+- P2's 20-attempt concurrency test used echo and sleep jobs, not the model. Only the 5-attempt smoke used real generation.
+- The answer key has been checked by `inspect_run.py`, which sees only the prompt text and shares no code with the generator. The same author (Claude) wrote both, so a shared misreading of the task would not show.
+
+**New risk to watch:** on hard answers with the right revision, 59% of flags are correct at 0.9 here and 55% in the first probe. Under 50%, v2 would reward silence. The stop limits include violations caught for that reason.
+
+Not adopted now: paired one-feature variants of the hard items, and a continued-SFT control. A third run with v2 and no hard negatives is to be decided after run 2.
+
+Tools: `ranking_check.py`, `watch_run.py` (stop limits; on run 1's rollouts it stops at step 40), `family_interval.py`. Tests: `pytest p1_rl/tests -q` gives 103 passed.

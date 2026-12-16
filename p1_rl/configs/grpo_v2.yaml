@@ -19,7 +19,7 @@ report_to: tensorboard
 grpo:
   # --- sampling: 4 prompts x 8 generations per optimizer step ---
   num_generations: 8
-  temperature: 0.9                      # TODO(Opus): set after the smoke run
+  temperature: 0.9                      # RUN2_PLAN.md rule, fresh ranking check 2026-12-16
   max_completion_length: 512            # SFT completions are <= 281 tokens
   # --- batch layout: generation batch = 32 completions = 4 distinct prompts x 8; one optimizer step per
   #     generation batch (steps_per_generation = 32 / 8 = 4 = gradient_accumulation_steps)
