@@ -615,3 +615,9 @@ Tests: `p2_pipeline/tests/test_failure_injection.py`, written before any fix. Re
 `pytest p2_pipeline/tests -q`: 54 passed, 0 pipeline containers left. The stop condition (double count or lost attempt) does not fire.
 
 **Engine note.** Docker Desktop (29.10.1) started itself after the PC's restart on 2026-12-15 and owns the socket again. It is running other work of Kalif's, and switching back needs `wsl --shutdown`, which would kill training. These tests therefore ran on Desktop. The scale run will record which engine it uses.
+
+## 2026-12-16 — P1 Stage 6, GRPO run 2 (launch)
+
+- **Trial run:** `run_grpo_v2.sh grpo_v2_smoke`, 20 steps, exit 0, 18.6 minutes. Started from SFT `5ddd2634…`, 2,040 rows (1,800 + 240, both hashes checked), reward v2 on all 640 answers, 0 unparsed, 0 at the length limit, GPU peak 14,977 of 16,311 MiB. 1.69 flags per record, 58% of violations caught, 6 of 80 groups without a reward spread. Within all stop limits.
+- **Run 2:** `tmux` session `grpo2`, `bash p1_rl/run_grpo_v2.sh`, config `grpo_v2.yaml`, 510 steps. `guard_grpo_v2.sh` runs beside it and interrupts training if a limit in RUN2_PLAN.md section 3 is hit.
+- Other work of Kalif's shares the PC during this run (CPU and memory, not the GPU), so it may run slower than run 1.
