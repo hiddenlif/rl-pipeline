@@ -655,3 +655,16 @@ Review (Opus):
 - **Answers stopped varying.** Groups of 8 with identical text: 11/200 in steps 1-50, 151/240 in steps 451-510. A group with one reward value teaches GRPO nothing, so a wrong rule that fills a group is no longer corrected.
 - **Prediction:** on dev, date traps improve, pending items fail on the revision, old-by-date items get worse late in training, and the last checkpoints score below the best earlier one.
 - **No change of plan:** RUN2_PLAN.md section 4 scores the final adapter on held-out, once. An earlier checkpoint is not swapped in.
+
+## 2026-12-16 — P1 Stage 6, run 2 scored: inconclusive against SFT (Opus)
+
+- **Scoring:** 11 dev checkpoints, then held-out once on the final adapter. `grpo2_eval.exit` 0.
+- **Held-out:** 91/300 against SFT's 71/300. Paired: 39 both pass, 52 gained, 32 lost, 177 both fail. Family interval 0.0 to +13.3 points. Correct flags 325/373, violations caught 325/525, pass^4 89/300.
+- **Outcome under RUN2_PLAN.md section 4:** inconclusive. Three of four conditions met. The interval's lower bound is exactly 0.0 (2.73% of all family resamples are at or below zero; the cutoff is 2.5%).
+- **Against run 1:** +90 items, family interval +25.3 to +34.7. Over-flagging is fixed.
+- **Prediction check:** all parts held on dev. Date traps 40/40 on the right revision, pending 0/20, old by date 20/50. The final adapter passes 58/200; step 400 passes 74/200.
+- **Not done on purpose:** step 400 was not scored on held-out.
+- **Inspection:** 40 failed and 40 passed dev answers read. First errors over all 142 dev failures: missed violation 74, wrong revision 50, false flag 18. The grader agrees with the independent derivation on 200/200 dev and 16,320/16,320 training answers.
+- `inspect_run.py` now also loads `train_hardneg`, so it can audit run 2's training answers.
+- **Reports:** `p1_rl/reports/stage6_grpo2.md`, `stage7_failure_families.md` (the brief's one-page write-up), `stage6_grpo2_sample.json`.
+- **Next change, if Project 1 continues:** SFT demonstrations that write out every comparison, reward v2 unchanged, with a stop limit on the right revision per case type.

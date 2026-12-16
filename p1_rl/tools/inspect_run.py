@@ -33,7 +33,7 @@ SPLITS = os.path.join(HERE, "..", "splits")
 # ---------------------------------------------------------------- items
 def load_items():
     items = {}
-    for name in ("train", "dev"):  # never heldout
+    for name in ("train", "train_hardneg", "dev"):  # never heldout
         with open(os.path.join(SPLITS, f"{name}.jsonl")) as f:
             for line in f:
                 d = json.loads(line)
