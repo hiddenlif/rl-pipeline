@@ -30,5 +30,15 @@ jobs:
         run: python -c "from transformers import AutoTokenizer as T; T.from_pretrained('Qwen/Qwen2.5-3B-Instruct')"
       - name: Project 1 tests
         run: python -m pytest p1_rl/tests -q -rs
+      # Docker Hub often refuses GitHub's shared addresses. These mirrors carry the same official image.
+      - name: Get the base image
+        run: |
+          for source in public.ecr.aws/docker/library mirror.gcr.io/library docker.io/library; do
+            if docker pull "$source/python:3.12-slim"; then
+              docker tag "$source/python:3.12-slim" python:3.12-slim
+              exit 0
+            fi
+          done
+          exit 1
       - name: Project 2 tests
         run: python -m pytest p2_pipeline/tests -q -rs
