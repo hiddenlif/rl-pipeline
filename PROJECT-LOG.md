@@ -693,3 +693,9 @@ Review (Opus):
 - `weights/` holds the four final adapters through Git LFS, with Qwen's license files and notice. The 3B license is non-commercial.
 - Raw answers stay out of Git, because they include held-out answers. They are in the backup zip.
 - The new SFT demonstrations are on hold at Kalif's request. Nothing for them has been written.
+
+## 2026-12-16 — Badges and automatic tests
+
+- Kalif asked for tools that improve how the repository looks. Added Shields.io badges to the front page and model card, in the figure colors.
+- Added `.github/workflows/tests.yml`, which feeds the test status badge. It runs both test folders on GitHub's machines after each code push, with the packages in `requirements-ci.txt`. It does not download the model weights.
+- Rejected: profile stats cards (they would show 0 stars and 0 forks), Figma, Chromatic and Vercel or Netlify (the repository has no app or design file).

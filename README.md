@@ -16,12 +16,11 @@
 
 <p align="center">
   <a href="https://github.com/hiddenlif/rl-pipeline/actions/workflows/tests.yml"><img src="https://github.com/hiddenlif/rl-pipeline/actions/workflows/tests.yml/badge.svg?branch=main" alt="Test status"></a>
-  <img src="https://img.shields.io/badge/Python-3.12-257de0?style=flat&labelColor=0b1524&logo=python&logoColor=white" alt="Python 3.12">
-  <img src="https://img.shields.io/badge/PyTorch-2.11-257de0?style=flat&labelColor=0b1524&logo=pytorch&logoColor=white" alt="PyTorch 2.11">
-  <img src="https://img.shields.io/badge/TRL-1.18-257de0?style=flat&labelColor=0b1524&logo=huggingface&logoColor=white" alt="TRL 1.18">
-  <img src="https://img.shields.io/badge/vLLM-0.24-257de0?style=flat&labelColor=0b1524&logo=vllm&logoColor=white" alt="vLLM 0.24">
-  <a href="weights/"><img src="https://img.shields.io/badge/Model-Qwen2.5%203B%20%2B%207B-6a4ce2?style=flat&labelColor=0b1524" alt="Model Qwen2.5 3B + 7B"></a>
-  <a href="weights/"><img src="https://img.shields.io/badge/3B%20weights-non--commercial-e76624?style=flat&labelColor=0b1524" alt="3B weights non-commercial"></a>
+  <img src="https://img.shields.io/badge/Python-3.12-257de0?style=flat&labelColor=2b3a50&logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/PyTorch-2.11-257de0?style=flat&labelColor=2b3a50&logo=pytorch&logoColor=white" alt="PyTorch 2.11">
+  <img src="https://img.shields.io/badge/TRL-1.18-257de0?style=flat&labelColor=2b3a50&logo=huggingface&logoColor=white" alt="TRL 1.18">
+  <a href="weights/"><img src="https://img.shields.io/badge/Model-Qwen2.5%203B%20%2B%207B-6a4ce2?style=flat&labelColor=2b3a50" alt="Model Qwen2.5 3B + 7B"></a>
+  <a href="weights/"><img src="https://img.shields.io/badge/3B%20weights-non--commercial-e76624?style=flat&labelColor=2b3a50" alt="3B weights non-commercial"></a>
 </p>
 
 ## Abstract

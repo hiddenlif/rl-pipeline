@@ -1,9 +1,9 @@
 # Model card
 
 <p>
-  <img src="https://img.shields.io/badge/Method-LoRA%20rank%2016-257de0?style=flat&labelColor=0b1524" alt="Method LoRA rank 16">
-  <img src="https://img.shields.io/badge/3B%20license-Qwen%20Research%2C%20non--commercial-e76624?style=flat&labelColor=0b1524" alt="3B license Qwen Research, non-commercial">
-  <img src="https://img.shields.io/badge/7B%20license-Apache%202.0-008a17?style=flat&labelColor=0b1524" alt="7B license Apache 2.0">
+  <img src="https://img.shields.io/badge/Method-LoRA%20rank%2016-257de0?style=flat&labelColor=2b3a50" alt="Method LoRA rank 16">
+  <img src="https://img.shields.io/badge/3B%20license-Qwen%20Research%2C%20non--commercial-e76624?style=flat&labelColor=2b3a50" alt="3B license Qwen Research, non-commercial">
+  <img src="https://img.shields.io/badge/7B%20license-Apache%202.0-008a17?style=flat&labelColor=2b3a50" alt="7B license Apache 2.0">
 </p>
 
 **Built with Qwen.** Four LoRA adapters for the SOP review task. Each one needs its Qwen base model.
