@@ -679,3 +679,9 @@ Review (Opus):
 - **Report:** `p2_pipeline/reports/stage6_scale_run.md`.
 - Engine: Docker Desktop, left running because Kalif's other work uses it.
 - Both projects' planned stages are complete.
+
+## 2026-12-16 — Status report replaced, handoff closed
+
+- `docs/STATUS-REPORT-2026-12-16.pdf` now covers both finished projects. It corrects the earlier version: the success threshold is 349/557, intervals resample SOP families, the 20 pool attempts were test jobs without the model, the generator and the answer-key check share one author, and the temperature rule change is stated.
+- Tests: `pytest p1_rl/tests -q` 103 passed, `pytest p2_pipeline/tests -q` 148 passed, 0 pipeline containers left.
+- Backup: `rl-pipeline-backup-2026-12-16-final.zip` in the Windows Downloads folder. It adds grpo_v2 (final and step 400) and the Stage 6 ledgers.
