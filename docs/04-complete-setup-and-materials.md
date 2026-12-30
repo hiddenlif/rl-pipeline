@@ -1,6 +1,6 @@
 # Complete setup and materials list: everything to install, download, create, and verify
 
-Companion to 00-HANDOFF.md. This is the exhaustive list for both projects. If an item is not on this list, the projects do not need it. Optional items are marked optional and say what they buy.
+This is the exhaustive list for both projects. If an item is not on this list, the projects do not need it. Optional items are marked optional and say what they buy.
 
 ---
 

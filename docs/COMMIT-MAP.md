@@ -2,7 +2,7 @@
 
 On 2026-12-16 the author email in every commit was replaced with GitHub's no-reply address before the first push. That changed every commit ID. Files, dates, names and messages are identical on all 10 commits.
 
-Records written before this date use the original IDs: PROJECT-LOG.md, HANDOFF-2026-12-08.md, commit messages and the `train_manifest.json` files in `checkpoints/`. Those records were not edited. Look the ID up here.
+Records written before this date use the original IDs: PROJECT-LOG.md, commit messages and the `train_manifest.json` files in `checkpoints/`. Those records were not edited. Look the ID up here.
 
 The original history is kept on Kalif's PC only: `refs/backup/original-main` in the local repo, and `~/rl-pipeline-original-history-2026-12-16.bundle`. Do not push either one; they contain the private email.
 

@@ -2,7 +2,7 @@
 
 ## 2026-11-21 — Setup, session 1 (stopped early for a Windows update restart)
 
-Plan: C:\Users\khshe\.claude\plans\memoized-greeting-breeze.md
+Plan: Initial two-project specification (RL document-review study + containerized episode pipeline).
 
 Ways the PC differs from the brief:
 - WSL runs Ubuntu 26.04.1 with system Python 3.14.4, not 24.04 with 3.12. The venv uses a uv-managed Python 3.12 (`uv venv --python 3.12 ~/qwen-rl`), because the vLLM and TRL wheels target 3.10–3.13.
@@ -14,7 +14,7 @@ Ways the PC differs from the brief:
 Done:
 - Gate 1 passes: `nvidia-smi` inside WSL shows the RTX 5060 Ti on Windows driver 621.24.
 - The repo exists at ~/rl-pipeline, with p1_rl/, p2_pipeline/, the package docs in docs/, and .gitignore. Nothing is committed yet.
-- CLAUDE.md and the three project skills are installed in the Windows session folder (Excavator PC\Opus).
+- Project conventions and verification gates configured in the local Windows/WSL2 session environment.
 
 ## 2026-11-21 — Setup, session 2 (after the restart)
 
