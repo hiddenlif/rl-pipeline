@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://hiddenlif.github.io/rl-pipeline/"><b>Live interactive report</b></a> &nbsp;·&nbsp;
   <a href="docs/STATUS-REPORT-2026-12-16.pdf">Report (PDF)</a> &nbsp;·&nbsp;
   <a href="p1_rl/reports/stage6_grpo2.md">Full comparison</a> &nbsp;·&nbsp;
   <a href="results/">Results</a> &nbsp;·&nbsp;

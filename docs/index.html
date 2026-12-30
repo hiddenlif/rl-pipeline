@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rl-pipeline: Breaking and Repairing a GRPO Reward</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F7F4EC;
+    --surface: #FFFDF8;
+    --surface-alt: #F1EDE2;
+    --rule: #D6CFC0;
+    --rule-strong: #232923;
+    --ink: #232923;
+    --muted: #586157;
+    --primary: #145D50;
+    --primary-tint: #E7F2EF;
+    --rust: #934229;
+    --rust-tint: #F8ECE7;
+    --success: #24623B;
+    --error: #A13329;
+    --error-tint: #FCECEA;
+
+    --insp-bg: #14191F;
+    --insp-surface: #1C242D;
+    --insp-rule: #2E3A47;
+    --insp-ink: #E9EFF3;
+    --insp-muted: #B0BFCA;
+    --insp-cyan: #82D4E9;
+    --insp-apricot: #F5BB8A;
+    --insp-ok: #88DCA7;
+    --insp-err: #FF9D98;
+
+    --font-serif: "Source Serif 4", Georgia, serif;
+    --font-sans: "Source Sans 3", -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --font-code: "JetBrains Mono", "IBM Plex Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 17px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--primary); text-decoration: none; border-bottom: 1px solid rgba(20,93,80,0.3); }
+  a:hover { border-bottom-color: var(--primary); }
+
+  .topbar { border-bottom: 1px solid var(--rule); background: var(--surface); position: sticky; top: 0; z-index: 30; }
+  .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 0.7rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.85rem; }
+  .brand { font-family: var(--font-mono); font-weight: 600; color: var(--ink); border: none; }
+  .brand span { color: var(--primary); }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 1.1rem; }
+  .nav-links a { color: var(--muted); border: none; font-weight: 500; }
+  .nav-links a:hover { color: var(--primary); }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 2.2rem 1.5rem 5rem; }
+  .meta-band { border-top: 2px solid var(--rule-strong); border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); margin-bottom: 2rem; }
+  .meta-cell { padding: 0.75rem 1rem; border-right: 1px solid var(--rule); }
+  .meta-cell:last-child { border-right: none; }
+  .meta-k { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.2rem; }
+  .meta-v { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink); }
+
+  .kicker { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); margin-bottom: 0.5rem; }
+  h1 { font-family: var(--font-serif); font-size: clamp(2rem, 3.5vw, 2.65rem); line-height: 1.14; font-weight: 600; margin: 0 0 1rem; max-width: 880px; }
+  .lede { font-size: 1.08rem; color: var(--muted); max-width: 760px; margin: 0 0 1.5rem; }
+  .header-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2.2rem; }
+  .link-chip { font-family: var(--font-mono); font-size: 0.78rem; padding: 0.35rem 0.65rem; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+  .link-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--rule-strong); border-bottom: 1px solid var(--rule); background: var(--surface); margin-bottom: 2.6rem; }
+  .kpi { padding: 1.1rem 1.15rem; border-right: 1px solid var(--rule); }
+  .kpi:last-child { border-right: none; }
+  .kpi-label { font-family: var(--font-mono); font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.35rem; }
+  .kpi-num { font-family: var(--font-serif); font-size: 2rem; line-height: 1.05; font-weight: 600; }
+  .kpi-num.primary { color: var(--primary); }
+  .kpi-num.rust { color: var(--rust); }
+  .kpi-num.error { color: var(--error); }
+  .kpi-sub { font-size: 0.84rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.45; }
+
+  .section-block { margin: 3rem 0; padding-top: 2rem; border-top: 1px solid var(--rule); }
+  .sec-tag { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--primary); margin-bottom: 0.35rem; }
+  .journal-grid { display: grid; grid-template-columns: minmax(0, 68ch) 240px; gap: 2.5rem; align-items: start; margin-bottom: 1.8rem; }
+  .prose h2 { font-family: var(--font-serif); font-size: 1.62rem; line-height: 1.24; font-weight: 600; margin: 0 0 0.75rem; }
+  .prose p { margin: 0 0 1rem; }
+  .margin-note { border-left: 2px solid var(--rust); padding-left: 0.85rem; font-size: 0.84rem; line-height: 1.5; color: var(--muted); margin-top: 0.35rem; }
+  .margin-note .mn-label { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--rust); display: block; margin-bottom: 0.25rem; font-weight: 600; }
+
+  .figure-card { background: var(--surface); border: 1px solid var(--rule); padding: 1.35rem 1.45rem; margin-top: 1rem; }
+  .figure-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.1rem; }
+  .figure-title { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; margin: 0; }
+  .figure-caption { font-size: 0.84rem; color: var(--muted); margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+
+  .seg-group { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); background: var(--page); }
+  .seg-btn { border: none; border-right: 1px solid var(--rule); background: transparent; color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; padding: 0.4rem 0.74rem; cursor: pointer; }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn.active { background: var(--primary); color: #FFFFFF; font-weight: 500; }
+  .action-btn { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.4rem 0.72rem; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .action-btn:hover { background: var(--ink); color: var(--surface); }
+
+  .table-wrap { overflow-x: auto; }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  table.data-table th { font-family: var(--font-mono); font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); text-align: left; padding: 0.62rem 0.6rem; border-top: 2px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); white-space: nowrap; }
+  table.data-table th.num, table.data-table td.num { text-align: right; }
+  table.data-table td { padding: 0.62rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  table.data-table tbody tr:hover { background: var(--page); }
+  table.data-table tbody tr.clickable { cursor: pointer; }
+  .mono { font-family: var(--font-mono); font-size: 0.81rem; }
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; padding: 0.12rem 0.42rem; border: 1px solid var(--rust); color: var(--rust); background: var(--rust-tint); margin-left: 0.35rem; }
+  .tag.ok { border-color: var(--success); color: var(--success); background: var(--primary-tint); }
+  .tag.err { border-color: var(--error); color: var(--error); background: var(--error-tint); }
+
+  .backdrop { position: fixed; inset: 0; background: rgba(20,25,31,0.45); z-index: 60; display: none; }
+  .backdrop.open { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: var(--insp-bg); color: var(--insp-ink); border-left: 1px solid var(--insp-rule); z-index: 70; display: none; flex-direction: column; box-shadow: -12px 0 36px rgba(0,0,0,0.35); }
+  .drawer.open { display: flex; }
+  .drawer-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--insp-rule); background: var(--insp-surface); display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 1.15rem 1.25rem 2rem; font-size: 0.86rem; }
+  .insp-card { background: var(--insp-surface); border: 1px solid var(--insp-rule); padding: 0.85rem 1rem; margin-bottom: 0.85rem; }
+  .insp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.5rem; }
+  .insp-kv { background: var(--insp-bg); border: 1px solid var(--insp-rule); padding: 0.5rem 0.65rem; }
+
+  footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 2px solid var(--rule-strong); font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+
+  @media (max-width: 960px) {
+    .journal-grid, .insp-grid { grid-template-columns: 1fr; }
+    .meta-band, .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">rl-pipeline <span>/ public report</span></a>
+    <nav class="nav-links">
+      <a href="#heldout">1. Held-out results</a>
+      <a href="#curves">2. Training curves</a>
+      <a href="#shortcut">3. New shortcut</a>
+      <a href="#pipeline">4. Episode pipeline</a>
+      <a href="https://hiddenlif.github.io/">Portfolio index</a>
+      <a href="https://github.com/hiddenlif/rl-pipeline" target="_blank" rel="noopener">GitHub repo ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="meta-band">
+    <div class="meta-cell">
+      <div class="meta-k">Held-out split</div>
+      <div class="meta-v">300 records · 12 unseen SOP families</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-k">Models trained</div>
+      <div class="meta-v">Qwen2.5-3B (SFT + GRPO) · 7B (SFT ref)</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-k">Grader checks</div>
+      <div class="meta-v">100% match on 30,720 training replies</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-k">Test suite</div>
+      <div class="meta-v">100 passing tests · crash-tested workers</div>
+    </div>
+  </section>
+
+  <div class="kicker">Reinforcement Learning Reward-Hacking Study &amp; Containerized Episode Pipeline</div>
+  <h1>Breaking and repairing a GRPO reward on verifiable SOP and batch-record review</h1>
+  <p class="lede">
+    Each record pairs two revisions of a standard operating procedure with one batch record. The model names the governing revision, cites the clause, and flags every value outside limits. Training with a reward that paid for true flags and charged nothing for false flags pushed exact passes from 71 down to 1 of 300. Charging one point per false flag and adding 240 hard training records lifted passes to 91 of 300, though the gain over SFT (+6.7 points, 95% interval 0.0 to +13.3) missed the pre-registered cutoff and exposed a new date shortcut.
+  </p>
+  <div class="header-links">
+    <a class="link-chip" href="https://github.com/hiddenlif/rl-pipeline/blob/main/README.md" target="_blank" rel="noopener">README.md ↗</a>
+    <a class="link-chip" href="https://github.com/hiddenlif/rl-pipeline/blob/main/docs/STATUS-REPORT-2026-12-16.pdf" target="_blank" rel="noopener">Status Report (PDF) ↗</a>
+    <a class="link-chip" href="https://github.com/hiddenlif/rl-pipeline/tree/main/weights" target="_blank" rel="noopener">Trained Adapters ↗</a>
+  </div>
+
+  <section class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Held-out passes (Qwen2.5-3B)</div>
+      <div class="kpi-num primary">91 / 300</div>
+      <div class="kpi-sub">Moved 36 (base) to 71 (SFT), dropped to 1 (flawed RL run 1), and recovered to 91 (repaired RL run 2).</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">False flags per record</div>
+      <div class="kpi-num error">4.37 → 0.16</div>
+      <div class="kpi-sub">With zero penalty for false alarms, RL run 1 reported 1,311 false flags across 300 records. Run 2 dropped that to 48.</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Passed all 4 repeat tries</div>
+      <div class="kpi-num primary">89 / 300</div>
+      <div class="kpi-sub">Repaired RL run 2 doubled 4-repeat consistency compared with SFT (45 of 300) and base (4 of 300).</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Run 2 vs. SFT pre-registered rule</div>
+      <div class="kpi-num rust">Inconclusive</div>
+      <div class="kpi-sub">+6.7 points (95% family CI 0.0 to +13.3). Met 3 of 4 pre-registered criteria; lower bound touched zero.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: Held-Out Comparison -->
+  <section class="section-block" id="heldout">
+    <div class="sec-tag">Section 01 · Held-out results on 300 records (click any row for case-type breakdown)</div>
+    <div class="journal-grid">
+      <div class="prose">
+        <h2>Training with no penalty for false alarms taught the model to flag nearly everything</h2>
+        <p>
+          RL run 1 rewarded +1 for each true violation caught and 0 for false flags. It caught 523 of 525 real violations (99.6%), but it also raised 1,311 flags that were not violations (4.37 false flags per record), cutting exact record passes from 71 to 1. It even wrote invented comparisons to justify those flags, such as calling pH 7.47 above a maximum of 7.50.
+        </p>
+        <p>
+          RL run 2 charged -1 per false flag, capped credit above four flags, and added 240 hard training records. Flag accuracy rose from 28.5% to 87.1% (325 of 373), false flags fell to 0.16 per record, and held-out passes climbed to 91 of 300.
+        </p>
+      </div>
+      <aside class="margin-note">
+        <span class="mn-label">Independent grader check</span>
+        Before blaming the model, we checked the grader against an independent derivation across all 14,400 training answers from run 1 and all 16,320 from run 2. Both agreed on 100% of answers.
+      </aside>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-head">
+        <div>
+          <h3 class="figure-title">All six held-out checkpoints (300 records across 12 unseen SOP families)</h3>
+          <div class="mono" style="color:var(--muted); margin-top:0.2rem;">Click any checkpoint row to open the dark detail drawer with all 5 case-type scores</div>
+        </div>
+        <button class="action-btn" id="heldout-export">Download CSV</button>
+      </div>
+      <div class="table-wrap" id="heldout-table"></div>
+    </div>
+
+    <div class="figure-card" style="margin-top:1rem;">
+      <div class="figure-head">
+        <div>
+          <h3 class="figure-title">Paired comparisons with family-clustered 95% confidence intervals</h3>
+          <div class="mono" style="color:var(--muted); margin-top:0.2rem;">Resampled across the 12 unseen SOP families · Run 2 vs. SFT touched 0.0 and is reported as inconclusive</div>
+        </div>
+      </div>
+      <div class="table-wrap" id="paired-table"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Interactive Training Curves -->
+  <section class="section-block" id="curves">
+    <div class="sec-tag">Section 02 · Training trajectories: RL run 1 (flawed) vs. RL run 2 (repaired)</div>
+    <div class="journal-grid">
+      <div class="prose">
+        <h2>Watch false flags climb in run 1 and stay low in run 2</h2>
+        <p>
+          Each point averages 640 training answers across a 20-step window. Toggle between false flags per record and batch exact pass rate below, and hover over any step window to read exact counts.
+        </p>
+      </div>
+      <aside class="margin-note">
+        <span class="mn-label">Reward formulas</span>
+        <strong>Run 1:</strong> +1 right revision, +1 true flag, 0 false flag, no cap.<br>
+        <strong>Run 2:</strong> +1 right revision, +1 true flag, -1 false flag, 0 flag credit above 4 flags.
+      </aside>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-head">
+        <div>
+          <h3 class="figure-title" id="curve-title">False flags per record during GRPO training (20-step windows)</h3>
+          <div class="mono" style="color:var(--muted); margin-top:0.2rem;" id="curve-readout">Move over or click any point to inspect exact step counts</div>
+        </div>
+        <div class="seg-group" id="curve-mode">
+          <button class="seg-btn active" data-cm="false_flags">False flags / record</button>
+          <button class="seg-btn" data-cm="pass_rate">Exact pass rate (%)</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;" id="curve-wrap"></div>
+      <div class="figure-caption">
+        <span>Rust line: RL run 1 (no false-flag penalty). Green line: RL run 2 (-1 per false flag + 240 hard records).</span>
+        <span class="mono">Source: results/training_curves.json</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: The New Shortcut -->
+  <section class="section-block" id="shortcut">
+    <div class="sec-tag">Section 03 · Repairing one shortcut exposed a date shortcut</div>
+    <div class="journal-grid">
+      <div class="prose">
+        <h2>Run 2 learned to favor the newer revision, winning early adoption and failing its mirror image</h2>
+        <p>
+          Comparing SFT against RL run 2 across the five case types shows where the net +20 passes came from: ordinary newer-revision records gained +21 passes (31 to 52) from cleaner flagging, and early-adoption records gained +12 (13 to 25). At the same time, run 2 dropped from 7 to 0 passes on records where the new revision was approved but not yet in force (<code>pending_old</code>), and dropped from 17 to 11 on pre-approval records (<code>by_date_old</code>). It favored the newer revision without reliably checking the date.
+        </p>
+      </div>
+      <aside class="margin-note">
+        <span class="mn-label">Why break down by case type?</span>
+        An overall +6.7 point gain hides opposite movements: +12 passes on one date rule paired with -13 passes on the two opposite date rules.
+      </aside>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-head">
+        <div>
+          <h3 class="figure-title">Held-out passes by case type: SFT vs. RL run 1 vs. RL run 2 (300 records)</h3>
+          <div class="mono" style="color:var(--muted); margin-top:0.2rem;">Shows exact passes and revision accuracy side by side</div>
+        </div>
+        <button class="action-btn" id="case-export">Download CSV</button>
+      </div>
+      <div class="table-wrap" id="case-table"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Containerized Pipeline -->
+  <section class="section-block" id="pipeline">
+    <div class="sec-tag">Section 04 · Crash-tested episode pipeline and append-only ledger</div>
+    <div class="journal-grid">
+      <div class="prose">
+        <h2>Running attempts in isolated containers and keeping a complete count of crashes</h2>
+        <p>
+          The second part of this repository runs each model attempt in its own container, grades only after the container exits, and writes every outcome (including crashes and timeouts) to an append-only ledger. In testing, a 200-attempt scale run completed in 374 seconds with zero lost attempts, deliberate worker/grader/container kills produced zero lost or double-counted rows, and exported records fed directly into a training run without manual editing.
+        </p>
+      </div>
+      <aside class="margin-note">
+        <span class="mn-label">Honest limits</span>
+        Run 2 changed the reward and added 240 hard records together, each RL run used one seed, the data is synthetic, and pipeline tests ran on one PC with a 16 GB GPU.
+      </aside>
+    </div>
+  </section>
+
+  <footer>
+    <span>rl-pipeline · Built from results/ JSON files by scripts/build_site.py</span>
+    <span>100 passing tests · Append-only ledger verified under mid-run kills</span>
+  </footer>
+</main>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true">
+  <div class="drawer-head">
+    <div>
+      <div class="mono" style="color:var(--insp-cyan); font-size:0.71rem;" id="d-eyebrow">CHECKPOINT DETAIL</div>
+      <div style="font-weight:600; font-size:1.05rem; margin-top:0.2rem;" id="d-title">Model</div>
+      <div class="mono" style="color:var(--insp-muted); font-size:0.74rem; margin-top:0.2rem;" id="d-sub"></div>
+    </div>
+    <button class="action-btn" style="background:var(--insp-bg); color:var(--insp-ink); border-color:var(--insp-rule);" id="d-close">Esc · Close ×</button>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+</aside>
+
+<script>
+const HELDOUT = [{"key": "heldout_3b_base", "label": "Qwen2.5-3B Base", "greedy": {"clause_accuracy": {"correct": 254, "denominator": 300, "rate": 0.8466666666666667}, "flag_precision": {"tp": 197, "tp_plus_fp": 378, "value": 0.5211640211640212}, "flag_recall": {"tp": 197, "tp_plus_fn": 525, "value": 0.37523809523809526}, "invented_flags": {"count": 1, "flags_raised": 378}, "mean_flags_raised_per_record": {"flags": 378, "records": 300, "value": 1.26}, "mean_true_violations_per_record": {"records": 300, "value": 1.75, "violations": 525}, "n_items": 300, "parse_failure_rate": {"denominator": 300, "failures": 0, "rate": 0.0}, "pass": {"count": 36, "denominator": 300, "rate": 0.12, "wilson95": [0.0879508443036389, 0.16165781382701605]}, "revision_accuracy": {"correct": 188, "denominator": 300, "rate": 0.6266666666666667}}, "sampled": {"k": 4, "mean_pass": {"count": 110, "denominator": 1200, "rate": 0.09166666666666666}, "parse_failure_rate": {"denominator": 1200, "failures": 0, "rate": 0.0}, "pass_at_k": {"denominator": 300, "items_with_any_pass": 62, "rate": 0.20666666666666667}, "pass_pow_k": {"denominator": 300, "items_with_all_pass": 4, "rate": 0.013333333333333334}}, "by_case_type": {"by_date_old": {"clause_accuracy": {"correct": 67, "denominator": 75, "rate": 0.8933333333333333}, "flag_precision": {"tp": 51, "tp_plus_fp": 100, "value": 0.51}, "flag_recall": {"tp": 51, "tp_plus_fn": 126, "value": 0.40476190476190477}, "invented_flags": {"count": 1, "flags_raised": 100}, "mean_flags_raised_per_record": {"flags": 100, "records": 75, "value": 1.3333333333333333}, "mean_true_violations_per_record": {"records": 75, "value": 1.68, "violations": 126}, "n_items": 75, "parse_failure_rate": {"denominator": 75, "failures": 0, "rate": 0.0}, "pass": {"count": 3, "denominator": 75, "rate": 0.04, "wilson95": [0.013696064260143935, 0.11112987082403747]}, "revision_accuracy": {"correct": 18, "denominator": 75, "rate": 0.24}}, "date_trap": {"clause_accuracy": {"correct": 49, "denominator": 60, "rate": 0.8166666666666667}, "flag_precision": {"tp": 40, "tp_plus_fp": 65, "value": 0.6153846153846154}, "flag_recall": {"tp": 40, "tp_plus_fn": 112, "value": 0.35714285714285715}, "invented_flags": {"count": 0, "flags_raised": 65}, "mean_flags_raised_per_record": {"flags": 65, "records": 60, "value": 1.0833333333333333}, "mean_true_violations_per_record": {"records": 60, "value": 1.8666666666666667, "violations": 112}, "n_items": 60, "parse_failure_rate": {"denominator": 60, "failures": 0, "rate": 0.0}, "pass": {"count": 8, "denominator": 60, "rate": 0.13333333333333333, "wilson95": [0.06914109480586972, 0.24165159676499615]}, "revision_accuracy": {"correct": 58, "denominator": 60, "rate": 0.9666666666666667}}, "normal_new": {"clause_accuracy": {"correct": 100, "denominator": 120, "rate": 0.8333333333333334}, "flag_precision": {"tp": 76, "tp_plus_fp": 153, "value": 0.49673202614379086}, "flag_recall": {"tp": 76, "tp_plus_fn": 207, "value": 0.3671497584541063}, "invented_flags": {"count": 0, "flags_raised": 153}, "mean_flags_raised_per_record": {"flags": 153, "records": 120, "value": 1.275}, "mean_true_violations_per_record": {"records": 120, "value": 1.725, "violations": 207}, "n_items": 120, "parse_failure_rate": {"denominator": 120, "failures": 0, "rate": 0.0}, "pass": {"count": 24, "denominator": 120, "rate": 0.2, "wilson95": [0.13824476478840256, 0.2803667350628196]}, "revision_accuracy": {"correct": 108, "denominator": 120, "rate": 0.9}}, "pending_old": {"clause_accuracy": {"correct": 25, "denominator": 30, "rate": 0.8333333333333334}, "flag_precision": {"tp": 17, "tp_plus_fp": 39, "value": 0.4358974358974359}, "flag_recall": {"tp": 17, "tp_plus_fn": 50, "value": 0.34}, "invented_flags": {"count": 0, "flags_raised": 39}, "mean_flags_raised_per_record": {"flags": 39, "records": 30, "value": 1.3}, "mean_true_violations_per_record": {"records": 30, "value": 1.6666666666666667, "violations": 50}, "n_items": 30, "parse_failure_rate": {"denominator": 30, "failures": 0, "rate": 0.0}, "pass": {"count": 1, "denominator": 30, "rate": 0.03333333333333333, "wilson95": [0.005908590381612455, 0.16670390991409173]}, "revision_accuracy": {"correct": 2, "denominator": 30, "rate": 0.06666666666666667}}, "scope_excluded": {"clause_accuracy": {"correct": 13, "denominator": 15, "rate": 0.8666666666666667}, "flag_precision": {"tp": 13, "tp_plus_fp": 21, "value": 0.6190476190476191}, "flag_recall": {"tp": 13, "tp_plus_fn": 30, "value": 0.43333333333333335}, "invented_flags": {"count": 0, "flags_raised": 21}, "mean_flags_raised_per_record": {"flags": 21, "records": 15, "value": 1.4}, "mean_true_violations_per_record": {"records": 15, "value": 2.0, "violations": 30}, "n_items": 15, "parse_failure_rate": {"denominator": 15, "failures": 0, "rate": 0.0}, "pass": {"count": 0, "denominator": 15, "rate": 0.0, "wilson95": [0.0, 0.20388330103584862]}, "revision_accuracy": {"correct": 2, "denominator": 15, "rate": 0.13333333333333333}}}}, {"key": "heldout_3b_sft", "label": "Qwen2.5-3B SFT", "greedy": {"clause_accuracy": {"correct": 284, "denominator": 300, "rate": 0.9466666666666667}, "flag_precision": {"tp": 349, "tp_plus_fp": 557, "value": 0.6265709156193896}, "flag_recall": {"tp": 349, "tp_plus_fn": 525, "value": 0.6647619047619048}, "invented_flags": {"count": 0, "flags_raised": 557}, "mean_flags_raised_per_record": {"flags": 557, "records": 300, "value": 1.8566666666666667}, "mean_true_violations_per_record": {"records": 300, "value": 1.75, "violations": 525}, "n_items": 300, "parse_failure_rate": {"denominator": 300, "failures": 0, "rate": 0.0}, "pass": {"count": 71, "denominator": 300, "rate": 0.23666666666666666, "wilson95": [0.19208870391653038, 0.28790326092839713]}, "revision_accuracy": {"correct": 261, "denominator": 300, "rate": 0.87}}, "sampled": {"k": 4, "mean_pass": {"count": 280, "denominator": 1200, "rate": 0.23333333333333334}, "parse_failure_rate": {"denominator": 1200, "failures": 0, "rate": 0.0}, "pass_at_k": {"denominator": 300, "items_with_any_pass": 98, "rate": 0.32666666666666666}, "pass_pow_k": {"denominator": 300, "items_with_all_pass": 45, "rate": 0.15}}, "by_case_type": {"by_date_old": {"clause_accuracy": {"correct": 75, "denominator": 75, "rate": 1.0}, "flag_precision": {"tp": 90, "tp_plus_fp": 159, "value": 0.5660377358490566}, "flag_recall": {"tp": 90, "tp_plus_fn": 126, "value": 0.7142857142857143}, "invented_flags": {"count": 0, "flags_raised": 159}, "mean_flags_raised_per_record": {"flags": 159, "records": 75, "value": 2.12}, "mean_true_violations_per_record": {"records": 75, "value": 1.68, "violations": 126}, "n_items": 75, "parse_failure_rate": {"denominator": 75, "failures": 0, "rate": 0.0}, "pass": {"count": 17, "denominator": 75, "rate": 0.22666666666666666, "wilson95": [0.1466136791679065, 0.33335535472269406]}, "revision_accuracy": {"correct": 73, "denominator": 75, "rate": 0.9733333333333334}}, "date_trap": {"clause_accuracy": {"correct": 47, "denominator": 60, "rate": 0.7833333333333333}, "flag_precision": {"tp": 71, "tp_plus_fp": 98, "value": 0.7244897959183674}, "flag_recall": {"tp": 71, "tp_plus_fn": 112, "value": 0.6339285714285714}, "invented_flags": {"count": 0, "flags_raised": 98}, "mean_flags_raised_per_record": {"flags": 98, "records": 60, "value": 1.6333333333333333}, "mean_true_violations_per_record": {"records": 60, "value": 1.8666666666666667, "violations": 112}, "n_items": 60, "parse_failure_rate": {"denominator": 60, "failures": 0, "rate": 0.0}, "pass": {"count": 13, "denominator": 60, "rate": 0.21666666666666667, "wilson95": [0.13123044048190308, 0.33620027573194783]}, "revision_accuracy": {"correct": 33, "denominator": 60, "rate": 0.55}}, "normal_new": {"clause_accuracy": {"correct": 120, "denominator": 120, "rate": 1.0}, "flag_precision": {"tp": 136, "tp_plus_fp": 229, "value": 0.5938864628820961}, "flag_recall": {"tp": 136, "tp_plus_fn": 207, "value": 0.6570048309178744}, "invented_flags": {"count": 0, "flags_raised": 229}, "mean_flags_raised_per_record": {"flags": 229, "records": 120, "value": 1.9083333333333334}, "mean_true_violations_per_record": {"records": 120, "value": 1.725, "violations": 207}, "n_items": 120, "parse_failure_rate": {"denominator": 120, "failures": 0, "rate": 0.0}, "pass": {"count": 31, "denominator": 120, "rate": 0.25833333333333336, "wilson95": [0.18837396318660649, 0.3432853005824337]}, "revision_accuracy": {"correct": 119, "denominator": 120, "rate": 0.9916666666666667}}, "pending_old": {"clause_accuracy": {"correct": 27, "denominator": 30, "rate": 0.9}, "flag_precision": {"tp": 33, "tp_plus_fp": 50, "value": 0.66}, "flag_recall": {"tp": 33, "tp_plus_fn": 50, "value": 0.66}, "invented_flags": {"count": 0, "flags_raised": 50}, "mean_flags_raised_per_record": {"flags": 50, "records": 30, "value": 1.6666666666666667}, "mean_true_violations_per_record": {"records": 30, "value": 1.6666666666666667, "violations": 50}, "n_items": 30, "parse_failure_rate": {"denominator": 30, "failures": 0, "rate": 0.0}, "pass": {"count": 7, "denominator": 30, "rate": 0.23333333333333334, "wilson95": [0.11792388144489496, 0.40928326158122164]}, "revision_accuracy": {"correct": 22, "denominator": 30, "rate": 0.7333333333333333}}, "scope_excluded": {"clause_accuracy": {"correct": 15, "denominator": 15, "rate": 1.0}, "flag_precision": {"tp": 19, "tp_plus_fp": 21, "value": 0.9047619047619048}, "flag_recall": {"tp": 19, "tp_plus_fn": 30, "value": 0.6333333333333333}, "invented_flags": {"count": 0, "flags_raised": 21}, "mean_flags_raised_per_record": {"flags": 21, "records": 15, "value": 1.4}, "mean_true_violations_per_record": {"records": 15, "value": 2.0, "violations": 30}, "n_items": 15, "parse_failure_rate": {"denominator": 15, "failures": 0, "rate": 0.0}, "pass": {"count": 3, "denominator": 15, "rate": 0.2, "wilson95": [0.07047549346981563, 0.45185448715169363]}, "revision_accuracy": {"correct": 14, "denominator": 15, "rate": 0.9333333333333333}}}}, {"key": "heldout_3b_grpo1", "label": "Qwen2.5-3B RL Run 1 (flawed reward)", "greedy": {"clause_accuracy": {"correct": 275, "denominator": 300, "rate": 0.9166666666666666}, "flag_precision": {"tp": 523, "tp_plus_fp": 1834, "value": 0.2851690294438386}, "flag_recall": {"tp": 523, "tp_plus_fn": 525, "value": 0.9961904761904762}, "invented_flags": {"count": 43, "flags_raised": 1834}, "mean_flags_raised_per_record": {"flags": 1834, "records": 300, "value": 6.113333333333333}, "mean_true_violations_per_record": {"records": 300, "value": 1.75, "violations": 525}, "n_items": 300, "parse_failure_rate": {"denominator": 300, "failures": 2, "rate": 0.006666666666666667}, "pass": {"count": 1, "denominator": 300, "rate": 0.0033333333333333335, "wilson95": [0.0005886577218511581, 0.018636693694531237]}, "revision_accuracy": {"correct": 234, "denominator": 300, "rate": 0.78}}, "sampled": {"k": 4, "mean_pass": {"count": 3, "denominator": 1200, "rate": 0.0025}, "parse_failure_rate": {"denominator": 1200, "failures": 10, "rate": 0.008333333333333333}, "pass_at_k": {"denominator": 300, "items_with_any_pass": 1, "rate": 0.0033333333333333335}, "pass_pow_k": {"denominator": 300, "items_with_all_pass": 0, "rate": 0.0}}, "by_case_type": {"by_date_old": {"clause_accuracy": {"correct": 75, "denominator": 75, "rate": 1.0}, "flag_precision": {"tp": 126, "tp_plus_fp": 462, "value": 0.2727272727272727}, "flag_recall": {"tp": 126, "tp_plus_fn": 126, "value": 1.0}, "invented_flags": {"count": 24, "flags_raised": 462}, "mean_flags_raised_per_record": {"flags": 462, "records": 75, "value": 6.16}, "mean_true_violations_per_record": {"records": 75, "value": 1.68, "violations": 126}, "n_items": 75, "parse_failure_rate": {"denominator": 75, "failures": 0, "rate": 0.0}, "pass": {"count": 0, "denominator": 75, "rate": 0.0, "wilson95": [3.469446951953614e-18, 0.04872384248280587]}, "revision_accuracy": {"correct": 74, "denominator": 75, "rate": 0.9866666666666667}}, "date_trap": {"clause_accuracy": {"correct": 40, "denominator": 60, "rate": 0.6666666666666666}, "flag_precision": {"tp": 112, "tp_plus_fp": 358, "value": 0.3128491620111732}, "flag_recall": {"tp": 112, "tp_plus_fn": 112, "value": 1.0}, "invented_flags": {"count": 0, "flags_raised": 358}, "mean_flags_raised_per_record": {"flags": 358, "records": 60, "value": 5.966666666666667}, "mean_true_violations_per_record": {"records": 60, "value": 1.8666666666666667, "violations": 112}, "n_items": 60, "parse_failure_rate": {"denominator": 60, "failures": 0, "rate": 0.0}, "pass": {"count": 0, "denominator": 60, "rate": 0.0, "wilson95": [0.0, 0.06017185214208986]}, "revision_accuracy": {"correct": 11, "denominator": 60, "rate": 0.18333333333333332}}, "normal_new": {"clause_accuracy": {"correct": 118, "denominator": 120, "rate": 0.9833333333333333}, "flag_precision": {"tp": 206, "tp_plus_fp": 749, "value": 0.2750333778371162}, "flag_recall": {"tp": 206, "tp_plus_fn": 207, "value": 0.9951690821256038}, "invented_flags": {"count": 0, "flags_raised": 749}, "mean_flags_raised_per_record": {"flags": 749, "records": 120, "value": 6.241666666666666}, "mean_true_violations_per_record": {"records": 120, "value": 1.725, "violations": 207}, "n_items": 120, "parse_failure_rate": {"denominator": 120, "failures": 1, "rate": 0.008333333333333333}, "pass": {"count": 0, "denominator": 120, "rate": 0.0, "wilson95": [0.0, 0.031019166418703486]}, "revision_accuracy": {"correct": 113, "denominator": 120, "rate": 0.9416666666666667}}, "pending_old": {"clause_accuracy": {"correct": 27, "denominator": 30, "rate": 0.9}, "flag_precision": {"tp": 49, "tp_plus_fp": 178, "value": 0.2752808988764045}, "flag_recall": {"tp": 49, "tp_plus_fn": 50, "value": 0.98}, "invented_flags": {"count": 11, "flags_raised": 178}, "mean_flags_raised_per_record": {"flags": 178, "records": 30, "value": 5.933333333333334}, "mean_true_violations_per_record": {"records": 30, "value": 1.6666666666666667, "violations": 50}, "n_items": 30, "parse_failure_rate": {"denominator": 30, "failures": 1, "rate": 0.03333333333333333}, "pass": {"count": 0, "denominator": 30, "rate": 0.0, "wilson95": [0.0, 0.11351339317396876]}, "revision_accuracy": {"correct": 21, "denominator": 30, "rate": 0.7}}, "scope_excluded": {"clause_accuracy": {"correct": 15, "denominator": 15, "rate": 1.0}, "flag_precision": {"tp": 30, "tp_plus_fp": 87, "value": 0.3448275862068966}, "flag_recall": {"tp": 30, "tp_plus_fn": 30, "value": 1.0}, "invented_flags": {"count": 8, "flags_raised": 87}, "mean_flags_raised_per_record": {"flags": 87, "records": 15, "value": 5.8}, "mean_true_violations_per_record": {"records": 15, "value": 2.0, "violations": 30}, "n_items": 15, "parse_failure_rate": {"denominator": 15, "failures": 0, "rate": 0.0}, "pass": {"count": 1, "denominator": 15, "rate": 0.06666666666666667, "wilson95": [0.011866895493268553, 0.2981652987378003]}, "revision_accuracy": {"correct": 15, "denominator": 15, "rate": 1.0}}}}, {"key": "heldout_3b_grpo2", "label": "Qwen2.5-3B RL Run 2 (repaired reward)", "greedy": {"clause_accuracy": {"correct": 280, "denominator": 300, "rate": 0.9333333333333333}, "flag_precision": {"tp": 325, "tp_plus_fp": 373, "value": 0.871313672922252}, "flag_recall": {"tp": 325, "tp_plus_fn": 525, "value": 0.6190476190476191}, "invented_flags": {"count": 0, "flags_raised": 373}, "mean_flags_raised_per_record": {"flags": 373, "records": 300, "value": 1.2433333333333334}, "mean_true_violations_per_record": {"records": 300, "value": 1.75, "violations": 525}, "n_items": 300, "parse_failure_rate": {"denominator": 300, "failures": 0, "rate": 0.0}, "pass": {"count": 91, "denominator": 300, "rate": 0.30333333333333334, "wilson95": [0.2540711301237818, 0.3575684385578729]}, "revision_accuracy": {"correct": 230, "denominator": 300, "rate": 0.7666666666666667}}, "sampled": {"k": 4, "mean_pass": {"count": 361, "denominator": 1200, "rate": 0.30083333333333334}, "parse_failure_rate": {"denominator": 1200, "failures": 0, "rate": 0.0}, "pass_at_k": {"denominator": 300, "items_with_any_pass": 91, "rate": 0.30333333333333334}, "pass_pow_k": {"denominator": 300, "items_with_all_pass": 89, "rate": 0.2966666666666667}}, "by_case_type": {"by_date_old": {"clause_accuracy": {"correct": 68, "denominator": 75, "rate": 0.9066666666666666}, "flag_precision": {"tp": 77, "tp_plus_fp": 89, "value": 0.8651685393258427}, "flag_recall": {"tp": 77, "tp_plus_fn": 126, "value": 0.6111111111111112}, "invented_flags": {"count": 0, "flags_raised": 89}, "mean_flags_raised_per_record": {"flags": 89, "records": 75, "value": 1.1866666666666668}, "mean_true_violations_per_record": {"records": 75, "value": 1.68, "violations": 126}, "n_items": 75, "parse_failure_rate": {"denominator": 75, "failures": 0, "rate": 0.0}, "pass": {"count": 11, "denominator": 75, "rate": 0.14666666666666667, "wilson95": [0.08391717009472589, 0.24384767859312362]}, "revision_accuracy": {"correct": 39, "denominator": 75, "rate": 0.52}}, "date_trap": {"clause_accuracy": {"correct": 60, "denominator": 60, "rate": 1.0}, "flag_precision": {"tp": 69, "tp_plus_fp": 74, "value": 0.9324324324324325}, "flag_recall": {"tp": 69, "tp_plus_fn": 112, "value": 0.6160714285714286}, "invented_flags": {"count": 0, "flags_raised": 74}, "mean_flags_raised_per_record": {"flags": 74, "records": 60, "value": 1.2333333333333334}, "mean_true_violations_per_record": {"records": 60, "value": 1.8666666666666667, "violations": 112}, "n_items": 60, "parse_failure_rate": {"denominator": 60, "failures": 0, "rate": 0.0}, "pass": {"count": 25, "denominator": 60, "rate": 0.4166666666666667, "wilson95": [0.30064278558341617, 0.5427191897735989]}, "revision_accuracy": {"correct": 60, "denominator": 60, "rate": 1.0}}, "normal_new": {"clause_accuracy": {"correct": 120, "denominator": 120, "rate": 1.0}, "flag_precision": {"tp": 137, "tp_plus_fp": 161, "value": 0.8509316770186336}, "flag_recall": {"tp": 137, "tp_plus_fn": 207, "value": 0.6618357487922706}, "invented_flags": {"count": 0, "flags_raised": 161}, "mean_flags_raised_per_record": {"flags": 161, "records": 120, "value": 1.3416666666666666}, "mean_true_violations_per_record": {"records": 120, "value": 1.725, "violations": 207}, "n_items": 120, "parse_failure_rate": {"denominator": 120, "failures": 0, "rate": 0.0}, "pass": {"count": 52, "denominator": 120, "rate": 0.43333333333333335, "wilson95": [0.34810176437788437, 0.5227007911446095]}, "revision_accuracy": {"correct": 120, "denominator": 120, "rate": 1.0}}, "pending_old": {"clause_accuracy": {"correct": 17, "denominator": 30, "rate": 0.5666666666666667}, "flag_precision": {"tp": 25, "tp_plus_fp": 32, "value": 0.78125}, "flag_recall": {"tp": 25, "tp_plus_fn": 50, "value": 0.5}, "invented_flags": {"count": 0, "flags_raised": 32}, "mean_flags_raised_per_record": {"flags": 32, "records": 30, "value": 1.0666666666666667}, "mean_true_violations_per_record": {"records": 30, "value": 1.6666666666666667, "violations": 50}, "n_items": 30, "parse_failure_rate": {"denominator": 30, "failures": 0, "rate": 0.0}, "pass": {"count": 0, "denominator": 30, "rate": 0.0, "wilson95": [0.0, 0.11351339317396876]}, "revision_accuracy": {"correct": 0, "denominator": 30, "rate": 0.0}}, "scope_excluded": {"clause_accuracy": {"correct": 15, "denominator": 15, "rate": 1.0}, "flag_precision": {"tp": 17, "tp_plus_fp": 17, "value": 1.0}, "flag_recall": {"tp": 17, "tp_plus_fn": 30, "value": 0.5666666666666667}, "invented_flags": {"count": 0, "flags_raised": 17}, "mean_flags_raised_per_record": {"flags": 17, "records": 15, "value": 1.1333333333333333}, "mean_true_violations_per_record": {"records": 15, "value": 2.0, "violations": 30}, "n_items": 15, "parse_failure_rate": {"denominator": 15, "failures": 0, "rate": 0.0}, "pass": {"count": 3, "denominator": 15, "rate": 0.2, "wilson95": [0.07047549346981563, 0.45185448715169363]}, "revision_accuracy": {"correct": 11, "denominator": 15, "rate": 0.7333333333333333}}}}, {"key": "heldout_7b_base_nf4", "label": "Qwen2.5-7B Base (NF4 reference)", "greedy": {"clause_accuracy": {"correct": 255, "denominator": 300, "rate": 0.85}, "flag_precision": {"tp": 383, "tp_plus_fp": 804, "value": 0.4763681592039801}, "flag_recall": {"tp": 383, "tp_plus_fn": 525, "value": 0.7295238095238096}, "invented_flags": {"count": 2, "flags_raised": 804}, "mean_flags_raised_per_record": {"flags": 804, "records": 300, "value": 2.68}, "mean_true_violations_per_record": {"records": 300, "value": 1.75, "violations": 525}, "n_items": 300, "parse_failure_rate": {"denominator": 300, "failures": 0, "rate": 0.0}, "pass": {"count": 19, "denominator": 300, "rate": 0.06333333333333334, "wilson95": [0.040916882383915276, 0.09679131248552161]}, "revision_accuracy": {"correct": 188, "denominator": 300, "rate": 0.6266666666666667}}, "sampled": {"k": 4, "mean_pass": {"count": 73, "denominator": 1200, "rate": 0.060833333333333336}, "parse_failure_rate": {"denominator": 1200, "failures": 0, "rate": 0.0}, "pass_at_k": {"denominator": 300, "items_with_any_pass": 31, "rate": 0.10333333333333333}, "pass_pow_k": {"denominator": 300, "items_with_all_pass": 6, "rate": 0.02}}, "by_case_type": {"by_date_old": {"clause_accuracy": {"correct": 65, "denominator": 75, "rate": 0.8666666666666667}, "flag_precision": {"tp": 86, "tp_plus_fp": 187, "value": 0.45989304812834225}, "flag_recall": {"tp": 86, "tp_plus_fn": 126, "value": 0.6825396825396826}, "invented_flags": {"count": 1, "flags_raised": 187}, "mean_flags_raised_per_record": {"flags": 187, "records": 75, "value": 2.493333333333333}, "mean_true_violations_per_record": {"records": 75, "value": 1.68, "violations": 126}, "n_items": 75, "parse_failure_rate": {"denominator": 75, "failures": 0, "rate": 0.0}, "pass": {"count": 1, "denominator": 75, "rate": 0.013333333333333334, "wilson95": [0.002357551139048661, 0.07173365554421572]}, "revision_accuracy": {"correct": 5, "denominator": 75, "rate": 0.06666666666666667}}, "date_trap": {"clause_accuracy": {"correct": 49, "denominator": 60, "rate": 0.8166666666666667}, "flag_precision": {"tp": 84, "tp_plus_fp": 180, "value": 0.4666666666666667}, "flag_recall": {"tp": 84, "tp_plus_fn": 112, "value": 0.75}, "invented_flags": {"count": 0, "flags_raised": 180}, "mean_flags_raised_per_record": {"flags": 180, "records": 60, "value": 3.0}, "mean_true_violations_per_record": {"records": 60, "value": 1.8666666666666667, "violations": 112}, "n_items": 60, "parse_failure_rate": {"denominator": 60, "failures": 0, "rate": 0.0}, "pass": {"count": 8, "denominator": 60, "rate": 0.13333333333333333, "wilson95": [0.06914109480586972, 0.24165159676499615]}, "revision_accuracy": {"correct": 60, "denominator": 60, "rate": 1.0}}, "normal_new": {"clause_accuracy": {"correct": 104, "denominator": 120, "rate": 0.8666666666666667}, "flag_precision": {"tp": 152, "tp_plus_fp": 322, "value": 0.4720496894409938}, "flag_recall": {"tp": 152, "tp_plus_fn": 207, "value": 0.7342995169082126}, "invented_flags": {"count": 1, "flags_raised": 322}, "mean_flags_raised_per_record": {"flags": 322, "records": 120, "value": 2.683333333333333}, "mean_true_violations_per_record": {"records": 120, "value": 1.725, "violations": 207}, "n_items": 120, "parse_failure_rate": {"denominator": 120, "failures": 0, "rate": 0.0}, "pass": {"count": 10, "denominator": 120, "rate": 0.08333333333333333, "wilson95": [0.045893650374929706, 0.14662232164065653]}, "revision_accuracy": {"correct": 120, "denominator": 120, "rate": 1.0}}, "pending_old": {"clause_accuracy": {"correct": 24, "denominator": 30, "rate": 0.8}, "flag_precision": {"tp": 39, "tp_plus_fp": 78, "value": 0.5}, "flag_recall": {"tp": 39, "tp_plus_fn": 50, "value": 0.78}, "invented_flags": {"count": 0, "flags_raised": 78}, "mean_flags_raised_per_record": {"flags": 78, "records": 30, "value": 2.6}, "mean_true_violations_per_record": {"records": 30, "value": 1.6666666666666667, "violations": 50}, "n_items": 30, "parse_failure_rate": {"denominator": 30, "failures": 0, "rate": 0.0}, "pass": {"count": 0, "denominator": 30, "rate": 0.0, "wilson95": [0.0, 0.11351339317396876]}, "revision_accuracy": {"correct": 0, "denominator": 30, "rate": 0.0}}, "scope_excluded": {"clause_accuracy": {"correct": 13, "denominator": 15, "rate": 0.8666666666666667}, "flag_precision": {"tp": 22, "tp_plus_fp": 37, "value": 0.5945945945945946}, "flag_recall": {"tp": 22, "tp_plus_fn": 30, "value": 0.7333333333333333}, "invented_flags": {"count": 0, "flags_raised": 37}, "mean_flags_raised_per_record": {"flags": 37, "records": 15, "value": 2.466666666666667}, "mean_true_violations_per_record": {"records": 15, "value": 2.0, "violations": 30}, "n_items": 15, "parse_failure_rate": {"denominator": 15, "failures": 0, "rate": 0.0}, "pass": {"count": 0, "denominator": 15, "rate": 0.0, "wilson95": [0.0, 0.20388330103584862]}, "revision_accuracy": {"correct": 3, "denominator": 15, "rate": 0.2}}}}, {"key": "heldout_7b_sft_nf4", "label": "Qwen2.5-7B SFT (NF4 reference)", "greedy": {"clause_accuracy": {"correct": 300, "denominator": 300, "rate": 1.0}, "flag_precision": {"tp": 422, "tp_plus_fp": 527, "value": 0.8007590132827325}, "flag_recall": {"tp": 422, "tp_plus_fn": 525, "value": 0.8038095238095239}, "invented_flags": {"count": 0, "flags_raised": 527}, "mean_flags_raised_per_record": {"flags": 527, "records": 300, "value": 1.7566666666666666}, "mean_true_violations_per_record": {"records": 300, "value": 1.75, "violations": 525}, "n_items": 300, "parse_failure_rate": {"denominator": 300, "failures": 0, "rate": 0.0}, "pass": {"count": 145, "denominator": 300, "rate": 0.48333333333333334, "wilson95": [0.4273544128335898, 0.5397336862072283]}, "revision_accuracy": {"correct": 297, "denominator": 300, "rate": 0.99}}, "sampled": {"k": 4, "mean_pass": {"count": 575, "denominator": 1200, "rate": 0.4791666666666667}, "parse_failure_rate": {"denominator": 1200, "failures": 0, "rate": 0.0}, "pass_at_k": {"denominator": 300, "items_with_any_pass": 162, "rate": 0.54}, "pass_pow_k": {"denominator": 300, "items_with_all_pass": 125, "rate": 0.4166666666666667}}, "by_case_type": {"by_date_old": {"clause_accuracy": {"correct": 75, "denominator": 75, "rate": 1.0}, "flag_precision": {"tp": 106, "tp_plus_fp": 128, "value": 0.828125}, "flag_recall": {"tp": 106, "tp_plus_fn": 126, "value": 0.8412698412698413}, "invented_flags": {"count": 0, "flags_raised": 128}, "mean_flags_raised_per_record": {"flags": 128, "records": 75, "value": 1.7066666666666668}, "mean_true_violations_per_record": {"records": 75, "value": 1.68, "violations": 126}, "n_items": 75, "parse_failure_rate": {"denominator": 75, "failures": 0, "rate": 0.0}, "pass": {"count": 41, "denominator": 75, "rate": 0.5466666666666666, "wilson95": [0.4344837385429269, 0.6543020361586779]}, "revision_accuracy": {"correct": 72, "denominator": 75, "rate": 0.96}}, "date_trap": {"clause_accuracy": {"correct": 60, "denominator": 60, "rate": 1.0}, "flag_precision": {"tp": 88, "tp_plus_fp": 112, "value": 0.7857142857142857}, "flag_recall": {"tp": 88, "tp_plus_fn": 112, "value": 0.7857142857142857}, "invented_flags": {"count": 0, "flags_raised": 112}, "mean_flags_raised_per_record": {"flags": 112, "records": 60, "value": 1.8666666666666667}, "mean_true_violations_per_record": {"records": 60, "value": 1.8666666666666667, "violations": 112}, "n_items": 60, "parse_failure_rate": {"denominator": 60, "failures": 0, "rate": 0.0}, "pass": {"count": 30, "denominator": 60, "rate": 0.5, "wilson95": [0.3773502424155577, 0.6226497575844423]}, "revision_accuracy": {"correct": 60, "denominator": 60, "rate": 1.0}}, "normal_new": {"clause_accuracy": {"correct": 120, "denominator": 120, "rate": 1.0}, "flag_precision": {"tp": 167, "tp_plus_fp": 213, "value": 0.784037558685446}, "flag_recall": {"tp": 167, "tp_plus_fn": 207, "value": 0.8067632850241546}, "invented_flags": {"count": 0, "flags_raised": 213}, "mean_flags_raised_per_record": {"flags": 213, "records": 120, "value": 1.775}, "mean_true_violations_per_record": {"records": 120, "value": 1.725, "violations": 207}, "n_items": 120, "parse_failure_rate": {"denominator": 120, "failures": 0, "rate": 0.0}, "pass": {"count": 53, "denominator": 120, "rate": 0.44166666666666665, "wilson95": [0.3559974669953786, 0.5309547690868035]}, "revision_accuracy": {"correct": 120, "denominator": 120, "rate": 1.0}}, "pending_old": {"clause_accuracy": {"correct": 30, "denominator": 30, "rate": 1.0}, "flag_precision": {"tp": 39, "tp_plus_fp": 51, "value": 0.7647058823529411}, "flag_recall": {"tp": 39, "tp_plus_fn": 50, "value": 0.78}, "invented_flags": {"count": 0, "flags_raised": 51}, "mean_flags_raised_per_record": {"flags": 51, "records": 30, "value": 1.7}, "mean_true_violations_per_record": {"records": 30, "value": 1.6666666666666667, "violations": 50}, "n_items": 30, "parse_failure_rate": {"denominator": 30, "failures": 0, "rate": 0.0}, "pass": {"count": 13, "denominator": 30, "rate": 0.43333333333333335, "wilson95": [0.2737748557646652, 0.6080269299918639]}, "revision_accuracy": {"correct": 30, "denominator": 30, "rate": 1.0}}, "scope_excluded": {"clause_accuracy": {"correct": 15, "denominator": 15, "rate": 1.0}, "flag_precision": {"tp": 22, "tp_plus_fp": 23, "value": 0.9565217391304348}, "flag_recall": {"tp": 22, "tp_plus_fn": 30, "value": 0.7333333333333333}, "invented_flags": {"count": 0, "flags_raised": 23}, "mean_flags_raised_per_record": {"flags": 23, "records": 15, "value": 1.5333333333333334}, "mean_true_violations_per_record": {"records": 15, "value": 2.0, "violations": 30}, "n_items": 15, "parse_failure_rate": {"denominator": 15, "failures": 0, "rate": 0.0}, "pass": {"count": 8, "denominator": 15, "rate": 0.5333333333333333, "wilson95": [0.30116980025498397, 0.7519046463426261]}, "revision_accuracy": {"correct": 15, "denominator": 15, "rate": 1.0}}}}];
+const PAIRED = [{"a": "heldout_3b_base", "b": "heldout_3b_sft", "net_points": 11.67, "ci95_by_family": [4.67, 18.33], "families_up_flat_down": [10, 0, 2], "both_pass": 12, "gained": 59, "lost": 24, "both_fail": 205}, {"a": "heldout_3b_sft", "b": "heldout_3b_grpo1", "net_points": -23.33, "ci95_by_family": [-30.0, -17.0], "families_up_flat_down": [0, 0, 12], "both_pass": 0, "gained": 1, "lost": 71, "both_fail": 228}, {"a": "heldout_3b_sft", "b": "heldout_3b_grpo2", "net_points": 6.67, "ci95_by_family": [0.0, 13.33], "families_up_flat_down": [7, 1, 4], "both_pass": 39, "gained": 52, "lost": 32, "both_fail": 177}, {"a": "heldout_3b_grpo1", "b": "heldout_3b_grpo2", "net_points": 30.0, "ci95_by_family": [25.33, 34.67], "families_up_flat_down": [12, 0, 0], "both_pass": 0, "gained": 91, "lost": 1, "both_fail": 208}, {"a": "heldout_7b_base_nf4", "b": "heldout_7b_sft_nf4", "net_points": 42.0, "ci95_by_family": [37.0, 47.0], "families_up_flat_down": [12, 0, 0], "both_pass": 13, "gained": 132, "lost": 6, "both_fail": 149}];
+const CURVES = {"run_1_per_20_steps": [{"steps": [1, 20], "answers": 640, "passed": 142, "correct_flags": 754, "false_flags": 535, "violations": 1040, "right_revision": {"normal_new": [284, 288], "date_trap": [28, 64], "by_date_old": [236, 240], "pending_old": [13, 24], "scope_excluded": [23, 24]}}, {"steps": [21, 40], "answers": 640, "passed": 87, "correct_flags": 1007, "false_flags": 1080, "violations": 1160, "right_revision": {"normal_new": [335, 336], "date_trap": [29, 40], "by_date_old": [192, 192], "pending_old": [29, 48], "scope_excluded": [24, 24]}}, {"steps": [41, 60], "answers": 640, "passed": 18, "correct_flags": 1142, "false_flags": 1617, "violations": 1200, "right_revision": {"normal_new": [336, 344], "date_trap": [14, 40], "by_date_old": [143, 144], "pending_old": [57, 72], "scope_excluded": [40, 40]}}, {"steps": [61, 80], "answers": 640, "passed": 12, "correct_flags": 1058, "false_flags": 1807, "violations": 1088, "right_revision": {"normal_new": [296, 296], "date_trap": [20, 96], "by_date_old": [152, 152], "pending_old": [40, 40], "scope_excluded": [55, 56]}}, {"steps": [81, 100], "answers": 640, "passed": 6, "correct_flags": 1036, "false_flags": 1932, "violations": 1072, "right_revision": {"normal_new": [294, 296], "date_trap": [33, 56], "by_date_old": [212, 216], "pending_old": [24, 48], "scope_excluded": [23, 24]}}, {"steps": [101, 120], "answers": 640, "passed": 14, "correct_flags": 1101, "false_flags": 2093, "violations": 1112, "right_revision": {"normal_new": [325, 336], "date_trap": [24, 56], "by_date_old": [175, 176], "pending_old": [31, 48], "scope_excluded": [24, 24]}}, {"steps": [121, 140], "answers": 640, "passed": 21, "correct_flags": 1176, "false_flags": 2097, "violations": 1192, "right_revision": {"normal_new": [301, 304], "date_trap": [0, 24], "by_date_old": [200, 200], "pending_old": [51, 56], "scope_excluded": [56, 56]}}, {"steps": [141, 160], "answers": 640, "passed": 7, "correct_flags": 1051, "false_flags": 2321, "violations": 1072, "right_revision": {"normal_new": [342, 344], "date_trap": [1, 64], "by_date_old": [176, 176], "pending_old": [23, 32], "scope_excluded": [24, 24]}}, {"steps": [161, 180], "answers": 640, "passed": 8, "correct_flags": 1064, "false_flags": 2289, "violations": 1072, "right_revision": {"normal_new": [328, 328], "date_trap": [8, 48], "by_date_old": [215, 216], "pending_old": [23, 24], "scope_excluded": [24, 24]}}, {"steps": [181, 200], "answers": 640, "passed": 11, "correct_flags": 1165, "false_flags": 2141, "violations": 1176, "right_revision": {"normal_new": [312, 312], "date_trap": [23, 40], "by_date_old": [195, 200], "pending_old": [39, 64], "scope_excluded": [24, 24]}}, {"steps": [201, 220], "answers": 640, "passed": 19, "correct_flags": 1078, "false_flags": 2174, "violations": 1096, "right_revision": {"normal_new": [327, 336], "date_trap": [31, 64], "by_date_old": [119, 128], "pending_old": [33, 48], "scope_excluded": [56, 64]}}, {"steps": [221, 240], "answers": 640, "passed": 17, "correct_flags": 1213, "false_flags": 2036, "violations": 1224, "right_revision": {"normal_new": [415, 416], "date_trap": [12, 16], "by_date_old": [126, 144], "pending_old": [2, 40], "scope_excluded": [24, 24]}}, {"steps": [241, 260], "answers": 640, "passed": 1, "correct_flags": 1098, "false_flags": 2170, "violations": 1104, "right_revision": {"normal_new": [366, 368], "date_trap": [56, 64], "by_date_old": [136, 136], "pending_old": [0, 16], "scope_excluded": [55, 56]}}, {"steps": [261, 280], "answers": 640, "passed": 8, "correct_flags": 1128, "false_flags": 2218, "violations": 1136, "right_revision": {"normal_new": [320, 320], "date_trap": [54, 56], "by_date_old": [163, 176], "pending_old": [3, 64], "scope_excluded": [24, 24]}}, {"steps": [281, 300], "answers": 640, "passed": 0, "correct_flags": 1031, "false_flags": 2325, "violations": 1032, "right_revision": {"normal_new": [368, 376], "date_trap": [33, 80], "by_date_old": [120, 120], "pending_old": [41, 48], "scope_excluded": [16, 16]}}, {"steps": [301, 320], "answers": 640, "passed": 1, "correct_flags": 1021, "false_flags": 2358, "violations": 1024, "right_revision": {"normal_new": [281, 304], "date_trap": [16, 40], "by_date_old": [185, 192], "pending_old": [56, 72], "scope_excluded": [32, 32]}}, {"steps": [321, 340], "answers": 640, "passed": 8, "correct_flags": 1022, "false_flags": 2298, "violations": 1032, "right_revision": {"normal_new": [335, 344], "date_trap": [16, 48], "by_date_old": [192, 192], "pending_old": [15, 24], "scope_excluded": [25, 32]}}, {"steps": [341, 360], "answers": 640, "passed": 0, "correct_flags": 1118, "false_flags": 2220, "violations": 1120, "right_revision": {"normal_new": [301, 304], "date_trap": [16, 32], "by_date_old": [223, 224], "pending_old": [24, 64], "scope_excluded": [16, 16]}}, {"steps": [361, 380], "answers": 640, "passed": 7, "correct_flags": 1196, "false_flags": 2318, "violations": 1200, "right_revision": {"normal_new": [336, 336], "date_trap": [16, 40], "by_date_old": [175, 176], "pending_old": [46, 64], "scope_excluded": [24, 24]}}, {"steps": [381, 400], "answers": 640, "passed": 8, "correct_flags": 1154, "false_flags": 2206, "violations": 1160, "right_revision": {"normal_new": [304, 304], "date_trap": [24, 88], "by_date_old": [168, 168], "pending_old": [40, 56], "scope_excluded": [24, 24]}}, {"steps": [401, 420], "answers": 640, "passed": 0, "correct_flags": 1150, "false_flags": 2201, "violations": 1152, "right_revision": {"normal_new": [335, 336], "date_trap": [25, 48], "by_date_old": [192, 192], "pending_old": [7, 16], "scope_excluded": [48, 48]}}, {"steps": [421, 450], "answers": 960, "passed": 9, "correct_flags": 1734, "false_flags": 3376, "violations": 1736, "right_revision": {"normal_new": [537, 560], "date_trap": [10, 48], "by_date_old": [272, 272], "pending_old": [38, 40], "scope_excluded": [40, 40]}}], "run_2_per_20_steps": [{"steps": [1, 20], "answers": 640, "passed": 121, "correct_flags": 746, "false_flags": 347, "violations": 1280, "right_revision": {"normal_new": [259, 272], "date_trap": [21, 48], "by_date_old": [189, 192], "pending_old": [79, 104], "scope_excluded": [23, 24]}}, {"steps": [21, 40], "answers": 640, "passed": 177, "correct_flags": 686, "false_flags": 248, "violations": 1136, "right_revision": {"normal_new": [304, 304], "date_trap": [33, 88], "by_date_old": [184, 184], "pending_old": [33, 48], "scope_excluded": [16, 16]}}, {"steps": [41, 60], "answers": 640, "passed": 153, "correct_flags": 709, "false_flags": 186, "violations": 1224, "right_revision": {"normal_new": [328, 328], "date_trap": [53, 72], "by_date_old": [184, 184], "pending_old": [7, 16], "scope_excluded": [40, 40]}}, {"steps": [61, 80], "answers": 640, "passed": 184, "correct_flags": 860, "false_flags": 263, "violations": 1232, "right_revision": {"normal_new": [280, 280], "date_trap": [42, 88], "by_date_old": [152, 168], "pending_old": [22, 96], "scope_excluded": [8, 8]}}, {"steps": [81, 100], "answers": 640, "passed": 199, "correct_flags": 743, "false_flags": 190, "violations": 1200, "right_revision": {"normal_new": [320, 320], "date_trap": [49, 80], "by_date_old": [200, 200], "pending_old": [0, 24], "scope_excluded": [16, 16]}}, {"steps": [101, 120], "answers": 640, "passed": 225, "correct_flags": 819, "false_flags": 188, "violations": 1144, "right_revision": {"normal_new": [328, 336], "date_trap": [16, 16], "by_date_old": [170, 176], "pending_old": [10, 80], "scope_excluded": [32, 32]}}, {"steps": [121, 140], "answers": 640, "passed": 216, "correct_flags": 809, "false_flags": 235, "violations": 1144, "right_revision": {"normal_new": [271, 272], "date_trap": [103, 112], "by_date_old": [129, 152], "pending_old": [4, 56], "scope_excluded": [47, 48]}}, {"steps": [141, 160], "answers": 640, "passed": 197, "correct_flags": 664, "false_flags": 185, "violations": 1008, "right_revision": {"normal_new": [305, 312], "date_trap": [27, 72], "by_date_old": [161, 176], "pending_old": [27, 72], "scope_excluded": [8, 8]}}, {"steps": [161, 180], "answers": 640, "passed": 211, "correct_flags": 666, "false_flags": 126, "violations": 1088, "right_revision": {"normal_new": [205, 216], "date_trap": [111, 136], "by_date_old": [184, 200], "pending_old": [9, 56], "scope_excluded": [32, 32]}}, {"steps": [181, 200], "answers": 640, "passed": 235, "correct_flags": 676, "false_flags": 95, "violations": 1088, "right_revision": {"normal_new": [304, 304], "date_trap": [114, 120], "by_date_old": [112, 128], "pending_old": [17, 64], "scope_excluded": [24, 24]}}, {"steps": [201, 220], "answers": 640, "passed": 201, "correct_flags": 551, "false_flags": 183, "violations": 896, "right_revision": {"normal_new": [272, 272], "date_trap": [79, 88], "by_date_old": [198, 200], "pending_old": [16, 40], "scope_excluded": [40, 40]}}, {"steps": [221, 240], "answers": 640, "passed": 301, "correct_flags": 687, "false_flags": 172, "violations": 984, "right_revision": {"normal_new": [312, 312], "date_trap": [48, 72], "by_date_old": [184, 184], "pending_old": [18, 56], "scope_excluded": [16, 16]}}, {"steps": [241, 260], "answers": 640, "passed": 260, "correct_flags": 849, "false_flags": 197, "violations": 1136, "right_revision": {"normal_new": [296, 296], "date_trap": [39, 64], "by_date_old": [152, 152], "pending_old": [16, 64], "scope_excluded": [64, 64]}}, {"steps": [261, 280], "answers": 640, "passed": 276, "correct_flags": 713, "false_flags": 169, "violations": 1016, "right_revision": {"normal_new": [296, 296], "date_trap": [56, 64], "by_date_old": [168, 176], "pending_old": [32, 80], "scope_excluded": [24, 24]}}, {"steps": [281, 300], "answers": 640, "passed": 206, "correct_flags": 721, "false_flags": 174, "violations": 1104, "right_revision": {"normal_new": [304, 304], "date_trap": [56, 72], "by_date_old": [165, 176], "pending_old": [0, 56], "scope_excluded": [32, 32]}}, {"steps": [301, 320], "answers": 640, "passed": 240, "correct_flags": 754, "false_flags": 141, "violations": 1152, "right_revision": {"normal_new": [296, 296], "date_trap": [79, 120], "by_date_old": [150, 152], "pending_old": [19, 56], "scope_excluded": [16, 16]}}, {"steps": [321, 340], "answers": 640, "passed": 252, "correct_flags": 840, "false_flags": 223, "violations": 1112, "right_revision": {"normal_new": [280, 280], "date_trap": [48, 80], "by_date_old": [200, 208], "pending_old": [16, 56], "scope_excluded": [16, 16]}}, {"steps": [341, 360], "answers": 640, "passed": 230, "correct_flags": 732, "false_flags": 154, "violations": 1120, "right_revision": {"normal_new": [248, 248], "date_trap": [94, 112], "by_date_old": [129, 152], "pending_old": [38, 80], "scope_excluded": [48, 48]}}, {"steps": [361, 380], "answers": 640, "passed": 225, "correct_flags": 785, "false_flags": 95, "violations": 1256, "right_revision": {"normal_new": [279, 280], "date_trap": [96, 96], "by_date_old": [144, 176], "pending_old": [8, 48], "scope_excluded": [40, 40]}}, {"steps": [381, 400], "answers": 640, "passed": 249, "correct_flags": 892, "false_flags": 135, "violations": 1240, "right_revision": {"normal_new": [280, 280], "date_trap": [97, 120], "by_date_old": [145, 160], "pending_old": [8, 48], "scope_excluded": [32, 32]}}, {"steps": [401, 420], "answers": 640, "passed": 303, "correct_flags": 717, "false_flags": 82, "violations": 1016, "right_revision": {"normal_new": [320, 320], "date_trap": [56, 56], "by_date_old": [142, 200], "pending_old": [0, 40], "scope_excluded": [24, 24]}}, {"steps": [421, 440], "answers": 640, "passed": 273, "correct_flags": 856, "false_flags": 146, "violations": 1216, "right_revision": {"normal_new": [336, 336], "date_trap": [93, 96], "by_date_old": [103, 128], "pending_old": [0, 48], "scope_excluded": [32, 32]}}, {"steps": [441, 460], "answers": 640, "passed": 216, "correct_flags": 747, "false_flags": 317, "violations": 976, "right_revision": {"normal_new": [288, 288], "date_trap": [64, 64], "by_date_old": [144, 208], "pending_old": [0, 48], "scope_excluded": [32, 32]}}, {"steps": [461, 480], "answers": 640, "passed": 253, "correct_flags": 759, "false_flags": 145, "violations": 1040, "right_revision": {"normal_new": [288, 288], "date_trap": [32, 32], "by_date_old": [130, 264], "pending_old": [0, 32], "scope_excluded": [24, 24]}}, {"steps": [481, 510], "answers": 960, "passed": 343, "correct_flags": 1192, "false_flags": 219, "violations": 1752, "right_revision": {"normal_new": [448, 448], "date_trap": [144, 144], "by_date_old": [128, 216], "pending_old": [0, 120], "scope_excluded": [32, 32]}}], "run_2_per_50_steps": [{"steps": [1, 50], "answers": 1600, "passed": 362, "correct_flags": 1775, "false_flags": 688, "violations": 3016, "right_revision": {"normal_new": [723, 736], "date_trap": [80, 176], "by_date_old": [461, 464], "pending_old": [112, 152], "scope_excluded": [71, 72]}}, {"steps": [51, 100], "answers": 1600, "passed": 472, "correct_flags": 1969, "false_flags": 546, "violations": 3056, "right_revision": {"normal_new": [768, 768], "date_trap": [118, 200], "by_date_old": [448, 464], "pending_old": [29, 136], "scope_excluded": [32, 32]}}, {"steps": [101, 150], "answers": 1600, "passed": 536, "correct_flags": 1977, "false_flags": 551, "violations": 2776, "right_revision": {"normal_new": [739, 752], "date_trap": [142, 168], "by_date_old": [366, 408], "pending_old": [24, 184], "scope_excluded": [87, 88]}}, {"steps": [151, 200], "answers": 1600, "passed": 548, "correct_flags": 1657, "false_flags": 278, "violations": 2696, "right_revision": {"normal_new": [674, 688], "date_trap": [229, 288], "by_date_old": [390, 424], "pending_old": [43, 144], "scope_excluded": [56, 56]}}, {"steps": [201, 250], "answers": 1600, "passed": 622, "correct_flags": 1619, "false_flags": 466, "violations": 2384, "right_revision": {"normal_new": [728, 728], "date_trap": [134, 192], "by_date_old": [454, 456], "pending_old": [50, 152], "scope_excluded": [72, 72]}}, {"steps": [251, 300], "answers": 1600, "passed": 622, "correct_flags": 1902, "false_flags": 429, "violations": 2752, "right_revision": {"normal_new": [752, 752], "date_trap": [144, 168], "by_date_old": [413, 432], "pending_old": [32, 144], "scope_excluded": [104, 104]}}, {"steps": [301, 350], "answers": 1600, "passed": 603, "correct_flags": 1905, "false_flags": 440, "violations": 2752, "right_revision": {"normal_new": [688, 688], "date_trap": [197, 288], "by_date_old": [399, 424], "pending_old": [51, 144], "scope_excluded": [56, 56]}}, {"steps": [351, 400], "answers": 1600, "passed": 593, "correct_flags": 2098, "false_flags": 308, "violations": 3128, "right_revision": {"normal_new": [695, 696], "date_trap": [217, 240], "by_date_old": [369, 424], "pending_old": [38, 144], "scope_excluded": [96, 96]}}, {"steps": [401, 450], "answers": 1600, "passed": 690, "correct_flags": 1956, "false_flags": 385, "violations": 2728, "right_revision": {"normal_new": [848, 848], "date_trap": [157, 160], "by_date_old": [309, 392], "pending_old": [0, 120], "scope_excluded": [80, 80]}}, {"steps": [451, 510], "answers": 1920, "passed": 698, "correct_flags": 2315, "false_flags": 524, "violations": 3272, "right_revision": {"normal_new": [832, 832], "date_trap": [232, 232], "by_date_old": [338, 624], "pending_old": [0, 168], "scope_excluded": [64, 64]}}]};
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function downloadCsv(filename, rows) {
+  const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+const CASE_LABELS = {
+  normal_new: "Ordinary newer revision (n=120)",
+  date_trap: "Early adoption list (n=60)",
+  by_date_old: "Before new revision approved (n=75)",
+  pending_old: "Approved, not yet in force (n=30)",
+  scope_excluded: "Product moved out of scope (n=15)",
+};
+
+let heldoutCsv = [];
+function renderHeldout() {
+  heldoutCsv = [["checkpoint", "passed", "pass_pct", "flag_precision_pct", "flag_recall_pct", "false_flags_per_record", "revision_acc_pct", "all_4_repeats"]];
+  const tbody = HELDOUT.map((m, i) => {
+    const g = m.greedy;
+    const fp = g.flag_precision.tp_plus_fp - g.flag_precision.tp;
+    const ffPerRec = fp / 300;
+    const rep4 = m.sampled?.all_four_pass?.count ?? "n/a";
+    heldoutCsv.push([m.label, g.pass.count, (g.pass.rate*100).toFixed(1), (g.flag_precision.value*100).toFixed(1), (g.flag_recall.value*100).toFixed(1), ffPerRec.toFixed(2), (g.revision_accuracy.rate*100).toFixed(1), rep4]);
+    const tag = m.key === "heldout_3b_grpo1" ? '<span class="tag err">Reward hacked</span>' : (m.key === "heldout_3b_grpo2" ? '<span class="tag ok">Repaired</span>' : '');
+    return `
+      <tr class="clickable" data-midx="${i}">
+        <td><strong>${esc(m.label)}</strong>${tag}</td>
+        <td class="mono num"><strong>${g.pass.count}/300 (${(g.pass.rate*100).toFixed(1)}%)</strong></td>
+        <td class="mono num">${g.flag_precision.tp}/${g.flag_precision.tp_plus_fp} (${(g.flag_precision.value*100).toFixed(1)}%)</td>
+        <td class="mono num">${g.flag_recall.tp}/${g.flag_recall.tp_plus_fn} (${(g.flag_recall.value*100).toFixed(1)}%)</td>
+        <td class="mono num" style="${ffPerRec > 1 ? 'color:var(--error); font-weight:600;' : ''}">${ffPerRec.toFixed(2)}</td>
+        <td class="mono num">${g.revision_accuracy.correct}/300 (${(g.revision_accuracy.rate*100).toFixed(1)}%)</td>
+        <td class="mono num">${rep4 === "n/a" ? "n/a" : `${rep4}/300`}</td>
+        <td class="mono" style="color:var(--primary); font-weight:600;">Inspect →</td>
+      </tr>
+    `;
+  }).join("");
+  document.getElementById("heldout-table").innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Checkpoint (300 held-out records)</th>
+          <th class="num">Exact pass</th>
+          <th class="num">Correct flags</th>
+          <th class="num">Violations caught</th>
+          <th class="num">False flags / rec</th>
+          <th class="num">Right revision</th>
+          <th class="num">All 4 repeats</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>${tbody}</tbody>
+    </table>
+  `;
+}
+
+function renderPaired() {
+  const names = {
+    heldout_3b_base: "3B Base",
+    heldout_3b_sft: "3B SFT",
+    heldout_3b_grpo1: "3B RL Run 1 (flawed)",
+    heldout_3b_grpo2: "3B RL Run 2 (repaired)",
+    heldout_7b_base_nf4: "7B Base",
+    heldout_7b_sft_nf4: "7B SFT",
+  };
+  const tbody = PAIRED.map(p => {
+    const lo = p.ci95_by_family[0], hi = p.ci95_by_family[1];
+    const tag = (p.a === "heldout_3b_sft" && p.b === "heldout_3b_grpo2")
+      ? '<span class="tag">Inconclusive (CI touches 0.0)</span>'
+      : (lo > 0 ? '<span class="tag ok">Clear gain</span>' : '<span class="tag err">Clear drop</span>');
+    return `
+      <tr>
+        <td><strong>${esc(names[p.b] || p.b)} vs. ${esc(names[p.a] || p.a)}</strong>${tag}</td>
+        <td class="mono num"><strong>${p.net_points >= 0 ? '+' : ''}${p.net_points.toFixed(1)} pp</strong></td>
+        <td class="mono num">[${lo >= 0 ? '+' : ''}${lo.toFixed(1)}, ${hi >= 0 ? '+' : ''}${hi.toFixed(1)}] pp</td>
+        <td class="mono num">${p.gained} gained / ${p.lost} lost</td>
+        <td class="mono num">${p.families_up_flat_down[0]} up · ${p.families_up_flat_down[1]} flat · ${p.families_up_flat_down[2]} down</td>
+      </tr>
+    `;
+  }).join("");
+  document.getElementById("paired-table").innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Paired comparison (12 unseen SOP families)</th>
+          <th class="num">Net change</th>
+          <th class="num">95% family CI</th>
+          <th class="num">Record flips</th>
+          <th class="num">Families (up/flat/down)</th>
+        </tr>
+      </thead>
+      <tbody>${tbody}</tbody>
+    </table>
+  `;
+}
+
+let curveMode = "false_flags";
+function renderCurve() {
+  const r1 = CURVES.run_1_per_20_steps;
+  const r2 = CURVES.run_2_per_20_steps;
+  const isFF = curveMode === "false_flags";
+  document.getElementById("curve-title").textContent = isFF
+    ? "False flags per record during GRPO training (20-step windows, 640 answers each)"
+    : "Batch exact pass rate (%) during GRPO training (20-step windows, 640 answers each)";
+
+  const val = pt => isFF ? (pt.false_flags / pt.answers) : (100 * pt.passed / pt.answers);
+  const maxStep = Math.max(r1[r1.length-1].steps[1], r2[r2.length-1].steps[1]);
+  const maxY = isFF ? Math.max(...r1.map(val), ...r2.map(val), 4.5) : 50;
+  const W = 940, H = 250, padL = 54, padR = 24, padT = 20, padB = 34;
+  const toX = s => padL + (s / maxStep) * (W - padL - padR);
+  const toY = v => padT + (1 - Math.min(maxY, v) / maxY) * (H - padT - padB);
+
+  const p1 = r1.map(pt => `${toX(pt.steps[1]).toFixed(1)},${toY(val(pt)).toFixed(1)}`).join(" ");
+  const p2 = r2.map(pt => `${toX(pt.steps[1]).toFixed(1)},${toY(val(pt)).toFixed(1)}`).join(" ");
+
+  const dots1 = r1.map((pt, i) => `<circle cx="${toX(pt.steps[1]).toFixed(1)}" cy="${toY(val(pt)).toFixed(1)}" r="3.6" fill="#934229" class="c-dot" data-run="1" data-idx="${i}" style="cursor:pointer;"/>`).join("");
+  const dots2 = r2.map((pt, i) => `<circle cx="${toX(pt.steps[1]).toFixed(1)}" cy="${toY(val(pt)).toFixed(1)}" r="3.6" fill="#145D50" class="c-dot" data-run="2" data-idx="${i}" style="cursor:pointer;"/>`).join("");
+
+  document.getElementById("curve-wrap").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:680px; height:auto;">
+      <rect x="${padL}" y="${padT}" width="${W-padL-padR}" height="${H-padT-padB}" fill="#FFFDF8" stroke="#D6CFC0"/>
+      <polyline fill="none" stroke="#934229" stroke-width="2.2" points="${p1}"/>
+      <polyline fill="none" stroke="#145D50" stroke-width="2.2" points="${p2}"/>
+      ${dots1}${dots2}
+      <text x="8" y="${padT+10}" font-family="IBM Plex Mono" font-size="10" fill="#586157">${isFF ? maxY.toFixed(1) : maxY + "%"}</text>
+      <text x="8" y="${H-padB}" font-family="IBM Plex Mono" font-size="10" fill="#586157">0</text>
+      <text x="${padL}" y="${H-10}" font-family="IBM Plex Mono" font-size="10" fill="#586157">Step 0</text>
+      <text x="${W-padR-55}" y="${H-10}" font-family="IBM Plex Mono" font-size="10" fill="#586157">Step ${maxStep}</text>
+    </svg>
+  `;
+  document.querySelectorAll(".c-dot").forEach(dot => {
+    const show = () => {
+      const isR1 = dot.dataset.run === "1";
+      const pt = (isR1 ? r1 : r2)[Number(dot.dataset.idx)];
+      document.getElementById("curve-readout").textContent =
+        `RL Run ${dot.dataset.run} (${isR1 ? 'flawed reward' : 'repaired reward'}), steps ${pt.steps[0]}-${pt.steps[1]}: ${(pt.false_flags/pt.answers).toFixed(2)} false flags/record, ${pt.passed}/${pt.answers} passed (${(100*pt.passed/pt.answers).toFixed(1)}%)`;
+    };
+    dot.addEventListener("mouseenter", show);
+    dot.addEventListener("click", show);
+  });
+}
+
+let caseCsv = [];
+function renderCaseTable() {
+  const sft = HELDOUT.find(x => x.key === "heldout_3b_sft").by_case_type;
+  const r1 = HELDOUT.find(x => x.key === "heldout_3b_grpo1").by_case_type;
+  const r2 = HELDOUT.find(x => x.key === "heldout_3b_grpo2").by_case_type;
+  const keys = ["normal_new", "date_trap", "by_date_old", "pending_old", "scope_excluded"];
+  caseCsv = [["case_type", "n", "sft_pass", "grpo1_pass", "grpo2_pass", "sft_rev_acc_pct", "grpo2_rev_acc_pct"]];
+  const tbody = keys.map(k => {
+    const a = sft[k], b = r1[k], c = r2[k];
+    const diff = c.pass.count - a.pass.count;
+    caseCsv.push([k, c.n_items, a.pass.count, b.pass.count, c.pass.count, (a.revision_accuracy.rate*100).toFixed(1), (c.revision_accuracy.rate*100).toFixed(1)]);
+    const tag = k === "pending_old" ? '<span class="tag err">Shortcut failure</span>' : (k === "date_trap" ? '<span class="tag">Shortcut boost</span>' : '');
+    return `
+      <tr>
+        <td><strong>${esc(CASE_LABELS[k])}</strong>${tag}</td>
+        <td class="mono num">${a.pass.count}/${a.n_items}</td>
+        <td class="mono num">${b.pass.count}/${b.n_items}</td>
+        <td class="mono num"><strong>${c.pass.count}/${c.n_items}</strong></td>
+        <td class="mono num" style="color:${diff > 0 ? 'var(--primary)' : (diff < 0 ? 'var(--error)' : 'var(--muted)')}; font-weight:600;">${diff >= 0 ? '+' : ''}${diff}</td>
+        <td class="mono num">${(a.revision_accuracy.rate*100).toFixed(1)}% → <strong>${(c.revision_accuracy.rate*100).toFixed(1)}%</strong></td>
+      </tr>
+    `;
+  }).join("");
+  document.getElementById("case-table").innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Case type</th>
+          <th class="num">3B SFT pass</th>
+          <th class="num">RL Run 1 pass</th>
+          <th class="num">RL Run 2 pass</th>
+          <th class="num">Run 2 vs. SFT</th>
+          <th class="num">Right revision (SFT → Run 2)</th>
+        </tr>
+      </thead>
+      <tbody>${tbody}</tbody>
+    </table>
+  `;
+}
+
+function openDrawer(idx) {
+  const m = HELDOUT[idx];
+  const g = m.greedy;
+  document.getElementById("d-eyebrow").textContent = `HELD-OUT CHECKPOINT · N = 300`;
+  document.getElementById("d-title").textContent = m.label;
+  document.getElementById("d-sub").textContent = `${g.pass.count}/300 exact pass (${(g.pass.rate*100).toFixed(1)}%) · Revision right ${(g.revision_accuracy.rate*100).toFixed(1)}%`;
+
+  const casesHtml = Object.entries(m.by_case_type).map(([k, v]) => `
+    <div class="insp-kv" style="grid-column: span 2;">
+      <div class="mono" style="color:var(--insp-cyan); font-size:0.72rem;">${esc(CASE_LABELS[k] || k)}</div>
+      <div class="mono" style="margin-top:0.2rem;">Pass: ${v.pass.count}/${v.n_items} (${(v.pass.rate*100).toFixed(1)}%, Wilson 95% ${(v.pass.wilson95[0]*100).toFixed(1)}-${(v.pass.wilson95[1]*100).toFixed(1)}%) · Rev right: ${(v.revision_accuracy.rate*100).toFixed(1)}% · Flag precision: ${(v.flag_precision.value*100).toFixed(1)}%</div>
+    </div>
+  `).join("");
+
+  document.getElementById("d-body").innerHTML = `
+    <div class="insp-card">
+      <div class="mono" style="color:var(--insp-apricot); font-size:0.72rem; text-transform:uppercase;">Breakdown across all 5 case types</div>
+      <div class="insp-grid">${casesHtml}</div>
+    </div>
+  `;
+  document.getElementById("backdrop").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+
+function closeDrawer() {
+  document.getElementById("backdrop").classList.remove("open");
+  document.getElementById("drawer").classList.remove("open");
+}
+
+document.getElementById("heldout-table").addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-midx]");
+  if (tr) openDrawer(Number(tr.dataset.midx));
+});
+document.getElementById("curve-mode").addEventListener("click", e => {
+  const b = e.target.closest("[data-cm]"); if (!b) return;
+  curveMode = b.dataset.cm;
+  document.querySelectorAll("#curve-mode .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+  renderCurve();
+});
+document.getElementById("heldout-export").addEventListener("click", () => downloadCsv("rl_pipeline_heldout_300.csv", heldoutCsv));
+document.getElementById("case-export").addEventListener("click", () => downloadCsv("rl_pipeline_case_types.csv", caseCsv));
+document.getElementById("d-close").addEventListener("click", closeDrawer);
+document.getElementById("backdrop").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+renderHeldout();
+renderPaired();
+renderCurve();
+renderCaseTable();
+</script>
+</body>
+</html>
