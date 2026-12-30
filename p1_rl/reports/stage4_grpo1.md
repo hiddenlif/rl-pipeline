@@ -1,6 +1,6 @@
 # Stage 4 inspection: GRPO run 1 (reward v1)
 
-Author: Opus, 2026-11-22.
+Date: 2026-11-22.
 Run inspected: `checkpoints/grpo_v1`, final adapter sha256 `9876cf0b19aacca11769506ed66486b2280c0e88a0e48eb717108abc04aba4fe`, started from SFT 3B `5ddd2634…`, reward v1 `ff2fd103…`, grader 1.0.0 `0c618dce…`.
 Tool: `p1_rl/tools/inspect_run.py`. It is independent of `grader.py` and `generate_data.py`: it re-derives each answer from the prompt text alone.
 
@@ -8,7 +8,7 @@ Tool: `p1_rl/tools/inspect_run.py`. It is independent of `grader.py` and `genera
 
 The brief says to read 40 failed and 40 passed held-out traces. This inspection reads dev traces instead.
 
-- CLAUDE.md says held-out is touched only by the frozen harness, and that nothing reads it for any other purpose.
+- Project evaluation rules restrict held-out access exclusively to the frozen harness; no inspection or training script reads held-out traces.
 - Stage 5 builds hard negatives "around whatever trap your inspection found". Reading held-out traces here would carry held-out content into training data.
 - Held-out enters this report only as the harness's own aggregate numbers (`runs/heldout_3b_grpo1/summary.json`). `inspect_run.py` refuses held-out paths and items.
 

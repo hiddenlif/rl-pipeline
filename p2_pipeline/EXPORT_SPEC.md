@@ -1,6 +1,6 @@
 # Export and scale run: specification (Stages 5 and 6)
 
-Owner: Opus. Rules it enforces: `docs/02-episode-pipeline-brief.md` §2.6, §5, §6, the `ledger-rules` skill, and the Astra review of 2026-12-16 (finding 7).
+Specification for the ledger-only episode exporter and scale run (Stages 5 and 6).
 
 ## 1. What the exporter reads
 

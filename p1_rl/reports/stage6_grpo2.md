@@ -1,6 +1,5 @@
 # Stage 6: GRPO run 2 compared with SFT and run 1
 
-Author: Claude Opus.
 Run: `checkpoints/grpo_v2`, 510 steps, final adapter sha256 `b96c8137…`, started from SFT 3B `5ddd2634…`. Reward v2 `e788900c…`, grader 1.0.0 `0c618dce…`, frozen harness 1.1.0.
 Rule: `p1_rl/RUN2_PLAN.md`, sha256 `4254ef01…`, fixed before training.
 Sources: `runs/heldout_3b_grpo2/`, `runs/dev_3b_grpo2_s*/`, `checkpoints/grpo_v2/rollouts.jsonl`.

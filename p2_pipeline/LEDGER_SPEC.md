@@ -1,7 +1,7 @@
 # Attempt ledger: specification
 
-Owner: Opus. Implementation: `p2_pipeline/ledger.py`. Tests: `p2_pipeline/tests/test_ledger.py`.
-Rules this enforces: `docs/02-episode-pipeline-brief.md` §2, the `ledger-rules` skill, and CLAUDE.md "Ledger rules".
+Implementation: `p2_pipeline/ledger.py`. Tests: `p2_pipeline/tests/test_ledger.py`.
+Enforces append-only episode accounting and hash-verified output tracking.
 
 ## 1. Design in one paragraph
 

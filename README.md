@@ -174,7 +174,7 @@ The base model's nine mismatches trace to the model server, whose greedy answers
 | [`p2_pipeline/`](p2_pipeline/) | Ledger, worker pool, grader service, exporter and scale run |
 | [`results/`](results/) | Scores, paired comparisons and training curves behind every figure |
 | [`weights/`](weights/) | The four trained adapters, with a model card |
-| [`docs/`](docs/) | Report, figures and planning documents |
+| [`docs/`](docs/) | Interactive web report, PDF summary, and figures |
 | [`PROJECT-LOG.md`](PROJECT-LOG.md) | Every stage, decision and correction, in order |
 
 ## Reproduce

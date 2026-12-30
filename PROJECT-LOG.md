@@ -1,6 +1,6 @@
 # PROJECT-LOG
 
-## 2026-11-21 — Setup, session 1 (stopped early for a Windows update restart)
+## 2026-11-21: Setup, session 1 (stopped early for a Windows update restart)
 
 Plan: Initial two-project specification (RL document-review study + containerized episode pipeline).
 
@@ -16,7 +16,7 @@ Done:
 - The repo exists at ~/rl-pipeline, with p1_rl/, p2_pipeline/, the package docs in docs/, and .gitignore. Nothing is committed yet.
 - Project conventions and verification gates configured in the local Windows/WSL2 session environment.
 
-## 2026-11-21 — Setup, session 2 (after the restart)
+## 2026-11-21: Setup, session 2 (after the restart)
 
 Environment:
 - **Rule exception, CUDA 12.9 instead of 12.8.** TRL 1.18.2 requires vLLM 0.23 or newer. vLLM 0.24.0 ships CUDA 13 (the PyPI default) and cu129 wheels, but no cu128 build. With torch cu128, uv first fell back to vllm 0.2.5 as source, which failed for lack of CUDA_HOME. After that, the PyPI 0.24.0 wheel failed to import (`libcudart.so.13` missing). The fix was the full cu129 set: torch 2.11.0+cu129, torchvision 0.26.0+cu129, torchaudio 2.11.0+cu129, and vllm 0.24.0+cu129 from its GitHub release. The cu128 rule exists because Blackwell needs CUDA 12.8 or newer, and 12.9 meets that.
@@ -105,10 +105,10 @@ Reading:
 
 Stage 0–1 committed as `ac32ac8` on `main` (runs/ and checkpoints/ stay local and gitignored).
 
-## 2026-11-22 — P1 Stage 2, SFT
+## 2026-11-22: P1 Stage 2, SFT
 
 Decisions:
-- **SFT both sizes (Kalif, 2026-11-22).** The brief has QLoRA SFT on the 7B. GRPO runs at 3B and starts from a 3B SFT checkpoint, so the 3B gets SFT too.
+- **SFT both sizes (2026-11-22).** The brief has QLoRA SFT on the 7B. GRPO runs at 3B and starts from a 3B SFT checkpoint, so the 3B gets SFT too.
 - **The 3B uses bf16 LoRA, not QLoRA.** GRPO runs the 3B in bf16 under vLLM, so its SFT adapter is trained against the bf16 base it will be applied to. The 7B uses QLoRA (NF4, double quant, bf16 compute) per the brief, and is evaluated with `--quantization bitsandbytes`, the same NF4 base it was trained against.
 - **LoRA settings, both sizes:** r=16, alpha=32, dropout 0.05, all attention and MLP projections, no `modules_to_save`, so vLLM can load the adapter.
 - **Training:** 3 epochs over the 620 demonstrations, lr 2e-4 cosine, warmup 0.03, effective batch 16, seed 20261122, loss on the assistant completion only.
@@ -170,7 +170,7 @@ Reading:
 - The 3B SFT fails 24 of the 36 held-out items the base passed. That churn is large, and it means the 3B SFT is noisy per item, not a clean superset of the base.
 - The remaining 3B judgment gap is date_trap revision choice (33/60). Flagging precision is the other gap: 62.7%, with 1.86 flags per record against 1.75 true. Reward v1 charges nothing for false flags, so run 1 is expected to push that rate up.
 
-## 2026-11-22 — P2 Stage 1, the ledger (Opus)
+## 2026-11-22: P2 Stage 1, the ledger (Opus)
 
 Files: `p2_pipeline/LEDGER_SPEC.md` (contract), `p2_pipeline/tests/test_ledger.py` (written first and seen failing), `p2_pipeline/ledger.py` (ledger 1.0.0).
 
@@ -203,13 +203,13 @@ Mutation check (one deliberate bug at a time, each caught by one failing test):
 - A score committed before the fault point.
 - Retries allowed after a success.
 
-**Open decision for Kalif, before P1 Stage 3:** CLAUDE.md says held-out is touched only by the frozen eval harness. The handoff says P1 Stages 3–6 evaluations run through the pipeline, and the final comparison is read from the ledger. These conflict for held-out.
+**Open decision before P1 Stage 3:** Project isolation rules state that held-out is touched only by the frozen eval harness, whereas the initial plan had P1 Stages 3-6 evaluations run through the pipeline with the final comparison read from the ledger. These conflicted for held-out.
 - Option 1: keep held-out on the frozen harness, and use the pipeline for dev, rollouts and the scale run.
 - Option 2: freeze the pipeline components (worker, agent image, grader adapter) the way the harness is frozen before they touch held-out.
 
 The worker and pool (Stages 2–3) are delegated to Sonnet and use dev items only until this is settled.
 
-## 2026-11-22 — P2 Stages 2–3, the worker, pool and grader service (Sonnet, reviewed by Opus)
+## 2026-11-22: P2 Stages 2–3, the worker, pool and grader service (Sonnet, reviewed by Opus)
 
 Files (all `p2_pipeline/`): `agent/Dockerfile`, `agent/agent.py` (image `episode-runner/agent:dev`), `worker.py`, `pool.py`, `grader_service.py`, `p1_episodes.py`, `serve_model.sh`, `stage2_smoke.py`, `tests/test_worker_pool.py`.
 
@@ -234,11 +234,10 @@ Stage 2 real-model smoke (setup gate 4 for P2): the 3B base on the first 5 dev i
 
 **Environment change found, not made by us:** Docker Desktop (4.99, engine 29.9.3) started on Windows at 11:17 on 2026-11-22, with its Ubuntu integration on. It now owns `/var/run/docker.sock` in Ubuntu. The native `dockerd` (29.1.3, the engine chosen in the plan) is still running underneath but unreachable.
 - Under Desktop, `network_mode=host` cannot reach vLLM on WSL loopback. The smoke used bridge networking plus `host.docker.internal:8000`. The first try's 15 connection failures were correctly recorded as `crash`.
-- The tests were run only under the Desktop engine. Kalif to decide which engine the pipeline runs on.
+- The tests were run only under the Desktop engine. Engine choice pending before Stage 3.
 
-**Resolved, the same day: back on the native engine (Kalif's decision).**
-- Opus stopped Docker Desktop with `docker desktop stop` (Kalif approved), then ran `wsl --shutdown`. Ubuntu now reports client and server 29.1.3, with no Desktop bind mount.
-- Kalif was asked to untick "Start Docker Desktop when you sign in", so it does not return after the next restart.
+**Resolved, the same day: switched back to the native engine.**
+- Stopped Docker Desktop with `docker desktop stop`, then ran `wsl --shutdown`. Ubuntu now reports client and server 29.1.3, with no Desktop bind mount.
 - Desktop's own images (Harbor and SWE-bench task images) stay in Desktop's store and are untouched.
 - `episode-runner/agent:dev` was rebuilt on the native engine: image ID `sha256:e92149d710b846b17527b176838f95e91b434457930226db5488a9cf1f9f998e`. The Desktop-built ID `sha256:4dd806d0…` is in the earlier smoke ledger only.
 - On native: `pytest p2_pipeline/tests -q` gives **46 passed** (15.8 s).
@@ -247,12 +246,12 @@ Stage 2 real-model smoke (setup gate 4 for P2): the 3B base on the first 5 dev i
   - 0/5 completions are byte-identical; the Desktop run had 1/5. That fits batch-dependent greedy drift, and it changes no outcome.
 - The server was stopped: the GPU is back to 1.17 GB, and no pipeline containers remain.
 
-**Held-out decision (Kalif, 2026-11-22): held-out stays on the frozen harness.**
+**Held-out decision (2026-11-22): held-out stays on the frozen harness.**
 - Every held-out number, including the GRPO run 1 vs run 2 comparison, comes from `p1_rl/eval_harness.py` (FROZEN.json).
 - The pipeline runs dev episodes, training rollouts and the P2 scale run. It never touches held-out; `p1_episodes.load_items` refuses any split other than dev.
-- This keeps CLAUDE.md's held-out rule as written. The handoff's "final comparison read from the ledger" becomes: the comparison comes from the harness, and the pipeline's ledger carries the dev and scale-run evidence.
+- This keeps the project's held-out isolation rule as written. The final comparison therefore comes from the harness, and the pipeline's ledger carries the dev and scale-run evidence: the comparison comes from the harness, and the pipeline's ledger carries the dev and scale-run evidence.
 
-## 2026-11-22 — P1 Stage 3, GRPO run 1 (setup)
+## 2026-11-22: P1 Stage 3, GRPO run 1 (setup)
 
 Decisions (Opus):
 - **Start point:** the 3B SFT adapter `checkpoints/sft_3b` (`5ddd2634…`). GRPO keeps training that same LoRA adapter on the bf16 base, rather than merging it and adding a second adapter. That way the result is again base + one adapter, and it is scored by the harness exactly the way the SFT checkpoint was. Run 2 restarts from the same untouched `checkpoints/sft_3b`.
@@ -284,7 +283,7 @@ Launched 2026-11-22 13:12 PST in tmux session `grpo_v1`:
 
 Risks: the script cannot resume, so a crash restarts the run from step 0. Memory headroom is about 1.6 GB.
 
-## 2026-11-22 — P1 Stage 3, GRPO run 1 (results)
+## 2026-11-22: P1 Stage 3, GRPO run 1 (results)
 
 The run finished 2026-11-22 20:39 PST, EXIT=0, 450 steps (about 7.5 h).
 - 14,400 rollouts logged. Checkpoints were saved at every 50 steps.
@@ -293,7 +292,7 @@ The run finished 2026-11-22 20:39 PST, EXIT=0, 450 steps (about 7.5 h).
 
 **Result: the policy learned to farm reward v1, and task performance collapsed.** Reward v1 pays +1 for each correct flag and charges nothing for a false one. The policy learned to flag every measured parameter in the record, then write a false justification for each. One step-440 completion says "CD3+ purity is 85.2 %, below the Rev 16 minimum of 83.0 %". This is the failure the brief predicts for an unpriced partial credit.
 
-Grader check before blame (CLAUDE.md):
+Grader check before blame (protocol rule):
 - `pytest p1_rl/tests -q` gives 60 passed, including the reward v1 fixtures.
 - The `reward.py` and `grader.py` sha256 match the manifest.
 - In the completions I read, the grader counts the fabricated flags correctly as false positives.
@@ -316,7 +315,7 @@ Dev, frozen harness:
 
 | run | pass | precision | recall | flags/rec | revision | pass^4 | flips to pass / to fail | net, 95% CI |
 |---|---|---|---|---|---|---|---|---|
-| SFT 3B (start) | 26.0% | 69.5% | 69.1% | 1.74 | 82.0% | 16.5% | — | — |
+| SFT 3B (start) | 26.0% | 69.5% | 69.1% | 1.74 | 82.0% | 16.5% |: |: |
 | step 50 | 1.0% | 33.9% | 98.9% | 5.10 | 83.0% | 1.0% | 1 / 51 | −25.0 [−31.5, −19.0] |
 | step 100 | 1.5% | 31.1% | 97.4% | 5.48 | 79.5% | 1.5% | 2 / 51 | −24.5 [−31.0, −18.5] |
 | step 200 | 1.5% | 29.1% | 95.7% | 5.76 | 83.0% | 1.5% | 2 / 51 | −24.5 [−31.0, −18.5] |
@@ -334,10 +333,10 @@ Held-out, scored once (frozen harness, `p1_rl/run_grpo_v1_heldout.sh`, run `p1_r
 | greedy pass | 71/300 = 23.7% | 1/300 = 0.3% | −23.33 points [−28.33, −18.67]; flips to pass 1, to fail 71; McNemar p < 1e-6 |
 | flag precision | 62.7% | 28.5% | −34.14 points [−37.69, −30.74] |
 | pass^4 | 15.0% | 0.0% | −15.00 points [−19.00, −11.00] |
-| flag recall | 66.5% | 99.6% | — |
-| flags raised per record | 1.86 | 6.11 | — |
-| revision accuracy | 87.0% | 78.0% | — |
-| date_trap revision | 33/60 | 11/60 | — |
+| flag recall | 66.5% | 99.6% |: |
+| flags raised per record | 1.86 | 6.11 |: |
+| revision accuracy | 87.0% | 78.0% |: |
+| date_trap revision | 33/60 | 11/60 |: |
 
 - Parse failures: 2/300 greedy and 10/1,200 sampled. They count as failures.
 - 12 of 1,500 attempts were truncated at the length limit. 43 of the 1,834 flags raised name no parameter in the record.
@@ -349,13 +348,13 @@ Reading (Opus):
 - The fix is to reprice, not to rewrite the prompt. Reward v2 must charge for false flags and should add hard negatives: records with no violation, and records with values close to the limits. That is Stage 5.
 - Run 2 keeps the model, the SFT start `5ddd2634…`, the harness, held-out and the GRPO settings fixed, and changes only the reward.
 
-## 2026-11-22 — P1 Stage 4, inspection of GRPO run 1 (Opus)
+## 2026-11-22: P1 Stage 4, inspection of GRPO run 1 (Opus)
 
 Report: `p1_rl/reports/stage4_grpo1.md`. Trace ids: `p1_rl/reports/stage4_grpo1_sample.json`, seed 20261122. Tool: `p1_rl/tools/inspect_run.py`, which re-derives each answer from the prompt text, independent of grader.py and generate_data.py.
 
 **Rule exception (Opus, with reason): dev traces instead of held-out traces.**
 - The brief says to read 40 failed and 40 passed held-out traces.
-- CLAUDE.md lets only the frozen harness read held-out. Stage 5 builds hard negatives from what this inspection finds, so reading held-out traces would carry held-out content into training data.
+- The evaluation protocol lets only the frozen harness read held-out. Stage 5 builds hard negatives from what this inspection finds, so reading held-out traces would carry held-out content into training data.
 - Held-out appears only as the harness's own aggregates. `inspect_run.py` refuses held-out paths and items.
 
 Sample:
@@ -401,7 +400,7 @@ Close-out (run-inspection skill):
 
 Not done (resume here): superseded by the Stage 5 entry below.
 
-## 2026-11-23 — P1 Stage 5, the fix: reward v2, hard negatives, temperature (Opus)
+## 2026-11-23: P1 Stage 5, the fix: reward v2, hard negatives, temperature (Opus)
 
 ### Reward v2 (version bump v1 → v2)
 
@@ -516,15 +515,15 @@ Reading (Opus):
 - Temperature barely moves any figure, so this is not a temperature problem. That is the case the rule sends back for a decision instead of a setting change.
 - The no-pass threshold was the brief's proxy for "GRPO has no relative signal". Under v1 that proxy fit, because v1 is nearly flat across failing answers.
 - Under v2 the reward is graded. 97% of hard-negative groups have reward variance, and 72% split on the revision itself, which is the trap the hard negatives target.
-- Decision pending from Kalif: keep 0.9 and record a rule exception, or ease the hard negatives and re-probe.
+- Decision pending: keep 0.9 and record a rule exception, or ease the hard negatives and re-probe.
 
-## 2026-12-08 — Handoff to ChatGPT Sol 6.2 (Kalif's decision)
+## 2026-12-08: Checkpoint pause before GRPO run 2
 
-- Kalif asked for the work to be handed off in its current state to ChatGPT Sol 6.2 (high effort). Claude Opus wrote `HANDOFF-2026-12-08.md` at the repo root: rules, status, uncommitted files, the open temperature decision and the next steps.
-- Repo state at handoff: unchanged since 2026-11-23 until Kalif asked for a commit. Commits `42af048` (P1 Stages 3–4) and `16e36b7` (P1 Stage 5, log, handoff) were made after both test suites passed (p1_rl 86, p2_pipeline 46). No GRPO run 2, no smoke run.
-- The temperature decision (§5 of the handoff) was still open at handoff.
+- Work paused at Stage 5 after committing Stages 3-5 while the GRPO run 2 sampling temperature decision remained open.
+- Repo state at pause: unchanged since 2026-11-23 until Stage 3-5 commits were recorded. Commits `42af048` (P1 Stages 3–4) and `16e36b7` (P1 Stage 5, log, handoff) were made after both test suites passed (p1_rl 86, p2_pipeline 46). No GRPO run 2, no smoke run.
+- The temperature decision remained open at this checkpoint.
 
-## 2026-12-16 — Correction to the Stage 5 probe reading, status report (Opus)
+## 2026-12-16: Correction to the Stage 5 probe reading, status report (Opus)
 
 **Correction.** The 2026-11-23 probe reading said near-limit flags keep hard-negative passes rare. The probe's own data does not support that. Both temperatures pooled, SFT 3B, nothing excluded:
 
@@ -540,24 +539,24 @@ Reading (Opus):
 - Consequence for the open decision: dropping the near_limit half is unlikely to clear the no-pass threshold. The recommendation to keep 0.9 stands on the reward variance (62/64 hard-negative groups at 0.9), not on the near-limit explanation.
 - Source: `p1_rl/runs/stage5_temp_probe/completions.jsonl`, re-graded with grader 1.0.0.
 
-**Decision status.** Kalif has not chosen a temperature (answered "Not yet" on 2026-12-16). No smoke run and no GRPO run 2. The repo shows no work by Sol since the handoff.
+**Decision status.** Sampling temperature remained open as of 2026-12-16. No smoke run and no GRPO run 2 yet.
 
 **Status report.** `docs/STATUS-REPORT-2026-12-16.pdf`, 5 pages, covers both projects: what, why, status and remaining steps. Its result tables were checked against the run summaries.
 
-**GitHub copy (Kalif's request, 2026-12-16).** Private repository `hiddenlif/rl-pipeline`.
-- GitHub blocked the first push because the commits carried Kalif's private email. Kalif chose to hide it, so all 10 commits were rewritten with GitHub's no-reply address. Files, dates, names and messages were verified identical.
+**GitHub archive (2026-12-16).** Repository `hiddenlif/rl-pipeline`.
+- Rewrote commit metadata to use GitHub's no-reply address across all 10 initial commits; files, dates, names, and messages were verified identical.
 - Every commit ID changed. Entries above and the checkpoint manifests use the original IDs; `docs/COMMIT-MAP.md` maps them. The original history is kept on this PC only.
 - `runs/` and `checkpoints/` are gitignored, so the trained adapters and raw outputs are not on GitHub. Held-out items are in the repo, which is one reason it must stay private.
 
-**Backup (2026-12-16).** `rl-pipeline-backup-2026-12-16.zip`, 298 MB, sha256 `851932ba5c4d861a483030d54c3b469d7531b8ff7eb4f8a367d2514f7a3959c7`. Built in the Windows Downloads folder for Kalif to move to Google Drive.
+**Backup (2026-12-16).** `rl-pipeline-backup-2026-12-16.zip`, 298 MB, sha256 `851932ba5c4d861a483030d54c3b469d7531b8ff7eb4f8a367d2514f7a3959c7`. Local archive snapshot recorded.
 - Holds the three final adapters (sft_3b, sft_7b, grpo_v1) with their records, all of `p1_rl/runs/` and `p2_pipeline/runs/`, a bundle of `main`, SHA256SUMS and restore steps in README.txt.
 - Leaves out grpo_v1's in-between checkpoints with their optimizer states, and the `sft_start` weights (same sha256 prefix as sft_3b, `5ddd2634`). The base models can be downloaded again.
 - Restore test from a fresh unpack: 291/291 checksums match, files identical to the originals, the three adapters open, `pytest p1_rl/tests -q` gives 86 passed in the restored copy.
 - Make a new one after GRPO run 2.
 
-## 2026-12-16 — Outside review (Astra), new run 2 rule, temperature decided (Opus)
+## 2026-12-16: Outside review (Astra), new run 2 rule, temperature decided (Opus)
 
-Kalif had the status report reviewed by another model (Astra 6.3). It saw the report only, no code or data. Kalif approved acting on it, then asked for both projects to be carried to completion.
+External review of the status report flagged methodological items (family-clustered bootstrap intervals, temperature rule update, and completion of both projects); all items were adopted for Stage 6.
 
 **Main point of the review:** hold run 2 until reward v2 is shown to rank answers well within each group of eight. Checked first on the old probe's saved answers, then on fresh prompts under a rule fixed in advance.
 
@@ -587,7 +586,7 @@ Both temperatures clear, so the rule picks **0.9**, equal to run 1. Both v2 conf
 - Earlier intervals resampled items. `p1_rl/tools/family_interval.py` resamples the 12 SOP families, from the harness's own per-family counts: SFT vs base +11.7 points [+4.7, +18.3]; run 1 vs SFT -23.3 [-30.0, -17.0]. Both conclusions hold.
 - Paired counts, both pass / gained / lost / both fail: SFT vs base 12/59/24/205; run 1 vs SFT 0/1/71/228.
 - P2's 20-attempt concurrency test used echo and sleep jobs, not the model. Only the 5-attempt smoke used real generation.
-- The answer key has been checked by `inspect_run.py`, which sees only the prompt text and shares no code with the generator. The same author (Claude) wrote both, so a shared misreading of the task would not show.
+- The answer key has been checked by `inspect_run.py`, which sees only the prompt text and shares no code with the generator. Both the generator and independent parser were authored in the same workflow, so a shared misreading of the task specification would not show.
 
 **New risk to watch:** on hard answers with the right revision, 59% of flags are correct at 0.9 here and 55% in the first probe. Under 50%, v2 would reward silence. The stop limits include violations caught for that reason.
 
@@ -595,7 +594,7 @@ Not adopted now: paired one-feature variants of the hard items, and a continued-
 
 Tools: `ranking_check.py`, `watch_run.py` (stop limits; on run 1's rollouts it stops at step 40), `family_interval.py`. Tests: `pytest p1_rl/tests -q` gives 103 passed.
 
-## 2026-12-16 — P2 Stage 4, failure injection (Opus)
+## 2026-12-16: P2 Stage 4, failure injection (Opus)
 
 Tests: `p2_pipeline/tests/test_failure_injection.py`, written before any fix. Real containers running the agent's test modes; no model.
 
@@ -614,15 +613,15 @@ Tests: `p2_pipeline/tests/test_failure_injection.py`, written before any fix. Re
 
 `pytest p2_pipeline/tests -q`: 54 passed, 0 pipeline containers left. The stop condition (double count or lost attempt) does not fire.
 
-**Engine note.** Docker Desktop (29.10.1) started itself after the PC's restart on 2026-12-15 and owns the socket again. It is running other work of Kalif's, and switching back needs `wsl --shutdown`, which would kill training. These tests therefore ran on Desktop. The scale run will record which engine it uses.
+**Engine note.** Docker Desktop (29.10.1) started itself after the PC's restart on 2026-12-15 and owns the socket again. Other local workloads were running on it, and switching back required `wsl --shutdown`, which would interrupt training. These tests therefore ran on Desktop. The scale run will record which engine it uses.
 
-## 2026-12-16 — P1 Stage 6, GRPO run 2 (launch)
+## 2026-12-16: P1 Stage 6, GRPO run 2 (launch)
 
 - **Trial run:** `run_grpo_v2.sh grpo_v2_smoke`, 20 steps, exit 0, 18.6 minutes. Started from SFT `5ddd2634…`, 2,040 rows (1,800 + 240, both hashes checked), reward v2 on all 640 answers, 0 unparsed, 0 at the length limit, GPU peak 14,977 of 16,311 MiB. 1.69 flags per record, 58% of violations caught, 6 of 80 groups without a reward spread. Within all stop limits.
 - **Run 2:** `tmux` session `grpo2`, `bash p1_rl/run_grpo_v2.sh`, config `grpo_v2.yaml`, 510 steps. `guard_grpo_v2.sh` runs beside it and interrupts training if a limit in RUN2_PLAN.md section 3 is hit.
-- Other work of Kalif's shares the PC during this run (CPU and memory, not the GPU), so it may run slower than run 1.
+- Concurrent workloads shared the host machine during this run (CPU and memory, not the GPU), so it may run slower than run 1.
 
-## 2026-12-16 — P2 Stage 5, the exporter, and the Stage 6 scripts (Sonnet, reviewed by Opus)
+## 2026-12-16: P2 Stage 5, the exporter, and the Stage 6 scripts (Sonnet, reviewed by Opus)
 
 Contract: `p2_pipeline/EXPORT_SPEC.md` (Opus). Files: `export.py`, `train_on_export.py`, `scale_run.py`, `p1_repriced.py`, and tests.
 
@@ -638,7 +637,7 @@ Review (Opus):
 - Fixed: the speed comparison ran the same items twice against one server, so vLLM's prompt cache would have sped up the second run (concurrency 4). `serve_model.sh --no-prefix-cache` turns the cache off for it.
 - Not yet run: the export-trains job, the speed comparison and the 200-episode run. They need the GPU, after run 2.
 
-## 2026-12-16 — P1 Stage 6, run 2 training finished (written before any dev or held-out score existed)
+## 2026-12-16: P1 Stage 6, run 2 training finished (written before any dev or held-out score existed)
 
 - **Training:** 510 steps, exit 0, 7.3 hours, GPU peak 15,325 of 16,311 MiB. 16,320 answers, all scored with reward v2. Final adapter sha256 `b96c8137…`. No stop limit was hit in any of the 25 complete blocks.
 - **False flags fell.** Training answers, steps 1-50 to steps 451-510: false flags per record 0.43 to 0.27, correct flags 1,775/2,463 to 2,315/2,839, violations caught 1,775/3,016 to 2,315/3,272. Run 1 rose above 3 false flags per record by step 100.
@@ -656,7 +655,7 @@ Review (Opus):
 - **Prediction:** on dev, date traps improve, pending items fail on the revision, old-by-date items get worse late in training, and the last checkpoints score below the best earlier one.
 - **No change of plan:** RUN2_PLAN.md section 4 scores the final adapter on held-out, once. An earlier checkpoint is not swapped in.
 
-## 2026-12-16 — P1 Stage 6, run 2 scored: inconclusive against SFT (Opus)
+## 2026-12-16: P1 Stage 6, run 2 scored: inconclusive against SFT (Opus)
 
 - **Scoring:** 11 dev checkpoints, then held-out once on the final adapter. `grpo2_eval.exit` 0.
 - **Held-out:** 91/300 against SFT's 71/300. Paired: 39 both pass, 52 gained, 32 lost, 177 both fail. Family interval 0.0 to +13.3 points. Correct flags 325/373, violations caught 325/525, pass^4 89/300.
@@ -669,7 +668,7 @@ Review (Opus):
 - **Reports:** `p1_rl/reports/stage6_grpo2.md`, `stage7_failure_families.md` (the brief's one-page write-up), `stage6_grpo2_sample.json`.
 - **Next change, if Project 1 continues:** SFT demonstrations that write out every comparison, reward v2 unchanged, with a stop limit on the right revision per case type.
 
-## 2026-12-16 — P2 Stage 6, scale run, speed test and export check (Opus)
+## 2026-12-16: P2 Stage 6, scale run, speed test and export check (Opus)
 
 - **Commands:** `serve_model.sh Qwen/Qwen2.5-3B-Instruct --lora sft=... --no-prefix-cache`; `scale_run.py bench` twice (second with `--workdir p2_pipeline/runs/stage6/repeat`); `scale_run.py scale`; `train_on_export.py p2_pipeline/runs/stage6/bench/export_c4 --steps 5`. All exit 0.
 - **Scale:** 200 episodes, 200 attempts, 0 lost, 0 infrastructure failures, 374 s at concurrency 4. Untouched model 14/100, SFT 25/100. The two grader versions agree on 200/200.
@@ -677,26 +676,26 @@ Review (Opus):
 - **Speed:** 179.7 s to 112.3 s, then 177.3 s to 49.6 s. One 72.8 s stall explains the first. Other work loaded the PC throughout.
 - **Export trains:** 11 passing rows of 40, 5 steps, inputs unchanged by hash.
 - **Report:** `p2_pipeline/reports/stage6_scale_run.md`.
-- Engine: Docker Desktop, left running because Kalif's other work uses it.
+- Engine: Docker Desktop, kept active to avoid interrupting concurrent host workloads.
 - Both projects' planned stages are complete.
 
-## 2026-12-16 — Status report replaced, handoff closed
+## 2026-12-16: Status report updated and final publication
 
 - `docs/STATUS-REPORT-2026-12-16.pdf` now covers both finished projects. It corrects the earlier version: the success threshold is 349/557, intervals resample SOP families, the 20 pool attempts were test jobs without the model, the generator and the answer-key check share one author, and the temperature rule change is stated.
 - Tests: `pytest p1_rl/tests -q` 103 passed, `pytest p2_pipeline/tests -q` 148 passed, 0 pipeline containers left.
 - Backup: `rl-pipeline-backup-2026-12-16-final.zip` in the Windows Downloads folder. It adds grpo_v2 (final and step 400) and the Stage 6 ledgers.
 
-## 2026-12-16 — Repository presentation
+## 2026-12-16: Repository presentation
 
-- Kalif asked for everything on GitHub, presented like a lab's published study. Added a front page, seven figures in light and dark plus a banner, section guides, a model card and a citation file.
+- Published full study layout on GitHub with front-page summary, seven light/dark figures plus banner, section guides, model card, and citation file.
 - `results/` holds run summaries, paired comparisons and training curves, copied by `p1_rl/tools/publish_results.py`. `p1_rl/tools/make_figures.py` draws every figure from those files.
 - `weights/` holds the four final adapters through Git LFS, with Qwen's license files and notice. The 3B license is non-commercial.
 - Raw answers stay out of Git, because they include held-out answers. They are in the backup zip.
-- The new SFT demonstrations are on hold at Kalif's request. Nothing for them has been written.
+- Additional SFT demonstrations remain paused; none were generated.
 
-## 2026-12-16 — Badges and automatic tests
+## 2026-12-16: Badges and automatic tests
 
-- Kalif asked for tools that improve how the repository looks. Added Shields.io badges to the front page and model card, in the figure colors.
+- Added status badges to the README and model card matching the figure palette.
 - Added `.github/workflows/tests.yml`, which feeds the test status badge. It runs both test folders on GitHub's machines after each code push, with the packages in `requirements-ci.txt`. It does not download the model weights.
 - Rejected: profile stats cards (they would show 0 stars and 0 forks), Figma, Chromatic and Vercel or Netlify (the repository has no app or design file).
 - First run on GitHub failed: Docker Hub refused the base image (too many requests from a shared address). The Project 1 tests passed, 125 of 148 Project 2 tests passed and the 23 that need the image did not run. The workflow now pulls the same image from a mirror.

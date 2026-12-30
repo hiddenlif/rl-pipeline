@@ -1,6 +1,6 @@
 # Project 2 run report: 200 attempts, speed test and export check
 
-Author: Claude Opus. Figures come from the ledgers under `p2_pipeline/runs/stage6/` through the exporter. Batch `batch-bccc26ebb03a42ed`, image `sha256:108af16a4922`, graders `1.0.0+reward-v2` and `1.0.0+reward-v1+repriced`.
+Figures come from the ledgers under `p2_pipeline/runs/stage6/` through the exporter. Batch `batch-bccc26ebb03a42ed`, image `sha256:108af16a4922`, graders `1.0.0+reward-v2` and `1.0.0+reward-v1+repriced`.
 
 ## Scale run
 
@@ -53,7 +53,7 @@ So a single greedy pass on the untouched model is not exactly repeatable on this
 | repeat | 177.3 s | 49.6 s | 3.6x |
 
 - One attempt in the first four-at-a-time run took 72.8 s. The other 39 were done in 55.6 s. The server showed no running request for most of that minute, so the stall came between the container's start and the request reaching the server. I did not find the exact cause. The container went through Docker Desktop's network.
-- Kalif's other containers kept the 16-core PC at a load of 10 to 14 throughout, so these speeds are rough.
+- Concurrent host containers kept the 16-core machine at a load of 10 to 14 throughout, so these speeds are rough.
 - Memory was not a limit. The model server held about 4.9 GB of PC memory. Sampled container memory peaked at 16 MiB each; the sampler runs about once a second and can miss short peaks.
 
 ## The export trains

@@ -4,8 +4,6 @@ On 2026-12-16 the author email in every commit was replaced with GitHub's no-rep
 
 Records written before this date use the original IDs: PROJECT-LOG.md, commit messages and the `train_manifest.json` files in `checkpoints/`. Those records were not edited. Look the ID up here.
 
-The original history is kept on Kalif's PC only: `refs/backup/original-main` in the local repo, and `~/rl-pipeline-original-history-2026-12-16.bundle`. Do not push either one; they contain the private email.
-
 | original | current | commit |
 |---|---|---|
 | `ac32ac83329228c80fc8bfec499d61d84bf978e9` | `bbf66cbe410f3051aecf0384d39dfb98e0afc06d` | P1 Stages 0-1: environment, data, frozen grader and harness, baselines |
