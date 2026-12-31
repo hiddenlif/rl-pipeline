@@ -1,4 +1,4 @@
-"""Stage 4 trace inspection (Opus). Independent of grader.py and generate_data.py.
+"""Stage 4 trace inspection. Independent of grader.py and generate_data.py.
 
 For every graded attempt in a frozen-harness run (or a GRPO rollouts.jsonl), this tool:
   1. re-derives the answer from the prompt TEXT alone (governing revision, clause, violations),

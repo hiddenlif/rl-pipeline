@@ -220,4 +220,4 @@ bash p1_rl/run_grpo_v2.sh
 }
 ```
 
-Kalif Shear directed the study. Claude (Anthropic) wrote the code, ran the experiments and did the analysis under that direction. The models are built with Qwen and remain under Qwen's licenses, listed in the [model card](weights/README.md).
+Kalif Shear directed the study. The models are built with Qwen and remain under Qwen's licenses, listed in the [model card](weights/README.md).
