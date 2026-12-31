@@ -173,7 +173,7 @@ The base model's nine mismatches trace to the model server, whose greedy answers
 
 - Run 2 changed the reward and the training data together, so the results show their combined effect.
 - Each RL run used one seed.
-- The generator, the grader and the independent answer check were all written by Claude. A shared misreading of the task would not show.
+- The generator, the grader and the independent answer check all came from one source. A shared misreading of the task would not show.
 - The data is synthetic. Nothing here measures performance on real batch records.
 - The pipeline ran on one PC with a 16 GB graphics card. It is no evidence about a cluster.
 

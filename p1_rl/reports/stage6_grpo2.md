@@ -159,5 +159,5 @@ I do not recommend a third run with reward v2 and no hard items. It would separa
 
 - One training seed. The result describes this run.
 - Reward and data changed together, so their effects cannot be separated.
-- The task, the answer key and the independent check were all written by Claude. A shared misreading of the task would not show.
+- The task, the answer key and the independent check all came from one source. A shared misreading of the task would not show.
 - The held-out set has now been scored for base, SFT, run 1 and run 2 on the 3B model. Its value as unseen data drops with each new run compared against it.
