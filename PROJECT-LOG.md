@@ -31,7 +31,7 @@ Project 1:
 - `p1_rl/reward.py`: GRADER_VERSION 1.0.0, REWARD_VERSION v1. Grading (pass/fail, frozen with the harness) is kept separate from pricing (changes between runs). v1 pricing follows the brief: +1 for the revision, +1 per correct flag, nothing charged for false flags, nothing for the clause. Duplicate flags are deduplicated, because repetition isn't the pricing under study.
 - `p1_rl/fixtures/reward_v1_fixtures.json` holds 21 hand-computed fixtures, and `tests/test_reward.py` passes 4/4. Writing the fixtures exposed two over-strict parses: `"Rev 07 (current)"` and `"flags": null`. Both were fixed before any training used the grader.
 - Eval decision: paired flips use one greedy decode per item, and pass^4 and pass@4 use 4 samples at T=0.2. Reason: a greedy flip reflects a change in the model, not sampling noise.
-- Delegated to Sonnet: `generate_data.py` and the `eval_harness.py` plumbing. Opus reviews both before use.
+- `generate_data.py` and the `eval_harness.py` plumbing. Both are reviewed before use.
 - **Design fix found in review: grader split out of reward.py.** As first written, GRADER_HASH covered all of reward.py, and `freeze` locked reward.py. Adding v2 pricing in Stage 5 would then have changed the hash. The held-out guard would refuse run 2, and `compare` would refuse run 1 vs run 2. Now `p1_rl/grader.py` (parsing, pass/fail, GRADER_VERSION 1.0.0) is frozen with the harness and the held-out split. `reward.py` holds only pricing (REWARD_VERSION v1, plus its own REWARD_HASH) and the TRL adapter, and it is not frozen. A harness test now checks that editing reward.py does not trip the held-out guard. This happened before any training or held-out run, so no run count restarts.
 - Harness review: exact McNemar, Wilson intervals, and a paired percentile bootstrap (10,000 resamples, one shared index set per resample across both runs and all metrics). The checks are correct. compare refuses runs with different item sets, a different split sha256, or a different grader.
 - Generator output: `python3 p1_rl/generate_data.py --seed 20261121 --out p1_rl/splits`, GEN_VERSION 1.0.0.
@@ -39,7 +39,7 @@ Project 1:
   - The mix of case types is exact. The disagreement band sits at 66%, and families are disjoint across splits.
   - heldout.jsonl sha256: `4b02c026…05078d6`. The full hashes are in splits/manifest.json.
   - Tests: 11/11 pass, and the generator's own tests re-derive the truth from the prompt text.
-- `p1_rl/audit_data.py` (Opus) is a read-only audit and does not read held-out by default. It found:
+- `p1_rl/audit_data.py` is a read-only audit and does not read held-out by default. It found:
   - My grader passes 0 of 620 demonstrations as failures, so all 620 pass.
   - The early-adoption line appears in about 72% of pending_old items, so its presence alone doesn't reveal date_trap.
   - Baselines: always naming the newest revision gives 60.0% pass on train and dev. Flagging every parameter gives 0.0% pass.
@@ -61,7 +61,7 @@ Project 1:
   - eval_harness.py `004813e129030c399a71bbb6ea18ffd37b411681baab7879bb08432a160f407a`
   - grader.py `0c618dce2b27d09a8dba227da3d7da21d6347a6f997c13ad2f4200c154f7b304` (GRADER_VERSION 1.0.0)
   - From here on, changing any of these three files means unfreezing, a logged decision, and restarting the run count.
-- **UNFROZEN and RE-FROZEN the same day (rule exception, decided by Opus).**
+- **UNFROZEN and RE-FROZEN the same day (rule exception).**
   - What broke: Qwen2.5-7B-Instruct (revision `a09a35458c702b33eeacc393d103063234e8bc28`) finished downloading at 15.2 GB in bf16. That doesn't fit the 16 GB card with any room for KV cache. Harness 1.0.0 had no way to load a quantized base, and Stage 2 needs one anyway, because the QLoRA SFT adapter should be scored on the same NF4 base it was trained against.
   - What exists from harness 1.0.0: the first held-out run (`heldout_3b_base`) was stopped mid-generation, before writing any output. **No held-out result exists or was seen under harness 1.0.0.** Its log is kept as `runs/VOID_heldout_3b_base_harness1.0.0.log`, and the old freeze file as `runs/FROZEN.v1.0.0.void.json`.
   - The change, harness 1.1.0: a `--quantization {none,bitsandbytes,fp8}` flag, recorded in provenance. Nothing else changed, and grader.py and heldout.jsonl are untouched.
@@ -113,7 +113,7 @@ Decisions:
 - **LoRA settings, both sizes:** r=16, alpha=32, dropout 0.05, all attention and MLP projections, no `modules_to_save`, so vLLM can load the adapter.
 - **Training:** 3 epochs over the 620 demonstrations, lr 2e-4 cosine, warmup 0.03, effective batch 16, seed 20261122, loss on the assistant completion only.
 - **Hugging Face TRL skills:** none is installed on this PC. Proceeding with the TRL 1.18.2 API directly, checked against the installed source.
-- **Scaffold:** `train_sft.py`, `configs/sft_{3b,7b}.yaml`, `tests/test_train_sft.py` delegated to a Sonnet subagent; Opus reviews before any full run.
+- **Scaffold:** `train_sft.py`, `configs/sft_{3b,7b}.yaml`, `tests/test_train_sft.py` to be reviewed before any full run.
 
 Training (`p1_rl/run_stage2_sft.sh` in tmux, both from clean commit `438bc1e`; manifests at `checkpoints/sft_*/train_manifest.json`):
 
@@ -170,7 +170,7 @@ Reading:
 - The 3B SFT fails 24 of the 36 held-out items the base passed. That churn is large, and it means the 3B SFT is noisy per item, not a clean superset of the base.
 - The remaining 3B judgment gap is date_trap revision choice (33/60). Flagging precision is the other gap: 62.7%, with 1.86 flags per record against 1.75 true. Reward v1 charges nothing for false flags, so run 1 is expected to push that rate up.
 
-## 2026-11-22: P2 Stage 1, the ledger (Opus)
+## 2026-11-22: P2 Stage 1, the ledger
 
 Files: `p2_pipeline/LEDGER_SPEC.md` (contract), `p2_pipeline/tests/test_ledger.py` (written first and seen failing), `p2_pipeline/ledger.py` (ledger 1.0.0).
 
@@ -207,21 +207,21 @@ Mutation check (one deliberate bug at a time, each caught by one failing test):
 - Option 1: keep held-out on the frozen harness, and use the pipeline for dev, rollouts and the scale run.
 - Option 2: freeze the pipeline components (worker, agent image, grader adapter) the way the harness is frozen before they touch held-out.
 
-The worker and pool (Stages 2–3) are delegated to Sonnet and use dev items only until this is settled.
+The worker and pool (Stages 2–3) use dev items only until this is settled.
 
-## 2026-11-22: P2 Stages 2–3, the worker, pool and grader service (Sonnet, reviewed by Opus)
+## 2026-11-22: P2 Stages 2–3, the worker, pool and grader service (reviewed)
 
 Files (all `p2_pipeline/`): `agent/Dockerfile`, `agent/agent.py` (image `episode-runner/agent:dev`), `worker.py`, `pool.py`, `grader_service.py`, `p1_episodes.py`, `serve_model.sh`, `stage2_smoke.py`, `tests/test_worker_pool.py`.
 
 Design as reviewed:
 - **Container:** one per attempt. Only `bundle.json` is mounted, read-only. The output dir is write-once. The container runs with a read-only root, all capabilities dropped and the host uid. A missing image is an error, never a pull. The container is removed in a `finally`.
 - **The truth stays host-side:** `truth.json` sits in the content-addressed bundle dir, and a test confirms the container sees only `bundle.json`. `p1_episodes.load_items` refuses any split other than dev.
-- **Classification:** timeout (the worker kills the container at `time_budget_s`), OOM (`OOMKilled`), completed, `agent_error` (with a placeholder output so it grades as a fail), and crash. Exit 75 (model endpoint down) and external kills (137/143) are `crash`. Opus accepted this and wrote it into LEDGER_SPEC §3.
+- **Classification:** timeout (the worker kills the container at `time_budget_s`), OOM (`OOMKilled`), completed, `agent_error` (with a placeholder output so it grades as a fail), and crash. Exit 75 (model endpoint down) and external kills (137/143) are `crash`. This was accepted and written into LEDGER_SPEC §3.
 - **Pool:** it reconciles orphans first. It claims only when a thread is free, so the ledger deadline and the worker timer start together. Retries go through `claim_attempt`'s policy. Ctrl+C kills this pool's containers and records `crash` "pool interrupted". Every attempt it claims ends with a result. Ledger calls are serialized through one lock (`LockedLedger`).
 - **Grader service:** it re-hashes each output before grading, and a mismatch or grader exception gives `grader_error`. A re-run writes nothing. `P1Grader` is version `1.0.0+reward-v1`, with hash = sha256(GRADER_HASH + REWARD_HASH). It imports `p1_rl` and copies nothing.
 - **`serve_model.sh`** passes `--generation-config vllm`. Without it, `vllm serve` applies the Qwen repo's `generation_config.json` (repetition_penalty 1.05, top_k 20, top_p 0.8), which the offline harness never sees. That changed greedy outputs in the first smoke attempts, which are kept under `runs/stage2_smoke/`.
 
-Tests: `python -m pytest p2_pipeline/tests -q` gives **46 passed**, in 17 s on Opus's re-run (28 ledger, 18 worker/pool). They cover every failure class, a retry (timeout then completed), max attempts, SIGINT mid-run, truth isolation, and the grader-service error paths.
+Tests: `python -m pytest p2_pipeline/tests -q` gives **46 passed**, in 17 s on a re-run (28 ledger, 18 worker/pool). They cover every failure class, a retry (timeout then completed), max attempts, SIGINT mid-run, truth isolation, and the grader-service error paths.
 
 Stage 3 acceptance: 20 episodes at concurrency 4, in 5.07 s.
 - Max in flight was 4, by both the pool counter and a `docker ps` sampler.
@@ -253,13 +253,13 @@ Stage 2 real-model smoke (setup gate 4 for P2): the 3B base on the first 5 dev i
 
 ## 2026-11-22: P1 Stage 3, GRPO run 1 (setup)
 
-Decisions (Opus):
+Decisions:
 - **Start point:** the 3B SFT adapter `checkpoints/sft_3b` (`5ddd2634…`). GRPO keeps training that same LoRA adapter on the bf16 base, rather than merging it and adding a second adapter. That way the result is again base + one adapter, and it is scored by the harness exactly the way the SFT checkpoint was. Run 2 restarts from the same untouched `checkpoints/sft_3b`.
 - **Settings from the brief:** reward v1 (`reward.py`, `make_grpo_reward("v1")`), groups of 8, temperature 0.9, LoRA, vLLM colocate.
 - **Data:** the 1,800 train-split items only; `truth` and `split` go to the reward as dataset columns. Dev is used to monitor saved checkpoints with the frozen harness. Held-out is scored once, at the end of the run.
 - **Rollout log:** every rollout is written to `rollouts.jsonl` (step, item, completion, reward, grade fields), so Stage 4 can read what the policy actually did in training, separately from the held-out traces.
 
-Scaffold (Sonnet, reviewed by Opus): `p1_rl/train_grpo.py`, `configs/grpo_v1.yaml`, `tests/test_train_grpo.py` (commit `794c148`), and launch script `run_grpo_v1.sh` (`1b30f19`). `pytest p1_rl/tests -q` gives 60 passed.
+Scaffold (reviewed): `p1_rl/train_grpo.py`, `configs/grpo_v1.yaml`, `tests/test_train_grpo.py` (commit `794c148`), and launch script `run_grpo_v1.sh` (`1b30f19`). `pytest p1_rl/tests -q` gives 60 passed.
 
 TRL 1.18.2 behavior, checked in the source:
 - An already-wrapped PeftModel is trained as is when no `peft_config` is passed and `beta=0`. Trainable parameters are 29,933,568, and all 504 adapter tensors equal the SFT file at the start.
@@ -270,11 +270,11 @@ Settings:
 - Batch: 4 prompts × 8 generations = 32 completions per optimizer step.
 - `vllm_gpu_memory_utilization` 0.45, with sleep mode on. vLLM max model len 1792, from the longest prompt (1,180 tokens) plus 512.
 - lr 1e-5, constant with 10 warmup steps. `beta` 0, so the KL term is off.
-- `disable_dropout` true (Sonnet's choice, accepted: it avoids noisy policy logprobs).
+- `disable_dropout` true (accepted: it avoids noisy policy logprobs).
 - Checkpoints every 50 steps, all kept.
 - 5-step smoke: about 57 s/step, `nvidia-smi` peak 14.7 GB of 16.3 GB, vLLM-vs-trainer logprob gap about 0.001, and a saved adapter loads in the frozen harness.
 
-Run length (Opus): one pass over the 1,800 train prompts = **450 steps**, about 7 h.
+Run length: one pass over the 1,800 train prompts = **450 steps**, about 7 h.
 
 Launched 2026-11-22 13:12 PST in tmux session `grpo_v1`:
 - Log: `p1_rl/runs/train_grpo_v1.log`. Output: `checkpoints/grpo_v1/` (manifest, `rollouts.jsonl`, `checkpoint-N/`).
@@ -342,17 +342,17 @@ Held-out, scored once (frozen harness, `p1_rl/run_grpo_v1_heldout.sh`, run `p1_r
 - 12 of 1,500 attempts were truncated at the length limit. 43 of the 1,834 flags raised name no parameter in the record.
 - By case type, greedy pass is 0/75 by_date_old, 0/60 date_trap, 0/120 normal_new, 0/30 pending_old, and 1/15 scope_excluded.
 
-Reading (Opus):
+Reading:
 - GRPO with reward v1 made the 3B policy worse than its SFT start on every task metric, on dev and on held-out alike.
 - The training reward rose (1.69 to about 2.7) while dev pass fell from 26% to 1.5%. The reward-and-grader skill rule applies: the policy is fitting the reward, not the task.
 - The fix is to reprice, not to rewrite the prompt. Reward v2 must charge for false flags and should add hard negatives: records with no violation, and records with values close to the limits. That is Stage 5.
 - Run 2 keeps the model, the SFT start `5ddd2634…`, the harness, held-out and the GRPO settings fixed, and changes only the reward.
 
-## 2026-11-22: P1 Stage 4, inspection of GRPO run 1 (Opus)
+## 2026-11-22: P1 Stage 4, inspection of GRPO run 1
 
 Report: `p1_rl/reports/stage4_grpo1.md`. Trace ids: `p1_rl/reports/stage4_grpo1_sample.json`, seed 20261122. Tool: `p1_rl/tools/inspect_run.py`, which re-derives each answer from the prompt text, independent of grader.py and generate_data.py.
 
-**Rule exception (Opus, with reason): dev traces instead of held-out traces.**
+**Rule exception (with reason): dev traces instead of held-out traces.**
 - The brief says to read 40 failed and 40 passed held-out traces.
 - The evaluation protocol lets only the frozen harness read held-out. Stage 5 builds hard negatives from what this inspection finds, so reading held-out traces would carry held-out content into training data.
 - Held-out appears only as the harness's own aggregates. `inspect_run.py` refuses held-out paths and items.
@@ -400,7 +400,7 @@ Close-out (run-inspection skill):
 
 Not done (resume here): superseded by the Stage 5 entry below.
 
-## 2026-11-23: P1 Stage 5, the fix: reward v2, hard negatives, temperature (Opus)
+## 2026-11-23: P1 Stage 5, the fix: reward v2, hard negatives, temperature
 
 ### Reward v2 (version bump v1 → v2)
 
@@ -452,7 +452,7 @@ Run 1's training rollouts, repriced (14,400 completions, groups of 8):
 - Under v2, run 1's training reward would have fallen as it drifted into flag-everything.
 - Near the SFT start at temperature 0.9, v2 leaves only 5% of groups without signal. Temperature is decided by the probe below.
 
-### Hard negatives (HN v1; generator by Sonnet subagent to an Opus spec, reviewed by Opus)
+### Hard negatives (HN v1; generator written to a spec, reviewed)
 
 - Command: `python3 p1_rl/generate_data.py --seed 20261121 --out p1_rl/splits --hard-negatives 240 --hn-seed 20261123`.
 - Writes `p1_rl/splits/train_hardneg.jsonl` (sha256 `4ff21aa5b0d73a014be8f3fae46b0a4511617ccc7ebbf5de22e032ed59060b46`) and `p1_rl/splits/hardneg_manifest.json`. `HN_VERSION 1.0.0`; `GEN_VERSION` stays 1.0.0.
@@ -473,13 +473,13 @@ Design, from the Stage 4 finding that the policy misstates which side of the app
 
 Checks:
 - `pytest p1_rl/tests -q`: 86 passed.
-- Opus's independent check (`p1_rl/tools/check_hardneg.py`, which parses the prompt text with inspect_run's parser):
+- Independent check (`p1_rl/tools/check_hardneg.py`, which parses the prompt text with inspect_run's parser):
   - The derived answer agrees with stored truth on 240/240.
   - The date windows are exactly as in the table.
   - Early-line membership matches the kind for every item, and every execution is before the new revision's effective date.
 - Share of clause parameters within 5% of their limit (Stage 4's |v − limit|/|limit| measure): train 18.4%, hard-negative normal half 20.3%, hard-negative near_limit half 56.3% (19.8% under 2%).
 
-Run 2 plumbing (Sonnet, reviewed):
+Run 2 plumbing (reviewed):
 - `train_grpo.py` takes `extra_train_data`, whose only allowed entry is the hard-negative file.
   - It checks the sha256 against hardneg_manifest.json, the split `train_hardneg`, the id prefix and train families, and refuses id collisions.
   - It records every data file in train_manifest.json.
@@ -511,7 +511,7 @@ Run 2 plumbing (Sonnet, reviewed):
 
 **The rule fires its stop branch.** At 0.9, hard-negative no-pass is 76.6%, over the 50% threshold. 0.7 does not clear it either (71.9%). Both temperatures are well under the 25% zero-variance threshold on both sources.
 
-Reading (Opus):
+Reading:
 - Temperature barely moves any figure, so this is not a temperature problem. That is the case the rule sends back for a decision instead of a setting change.
 - The no-pass threshold was the brief's proxy for "GRPO has no relative signal". Under v1 that proxy fit, because v1 is nearly flat across failing answers.
 - Under v2 the reward is graded. 97% of hard-negative groups have reward variance, and 72% split on the revision itself, which is the trap the hard negatives target.
@@ -523,7 +523,7 @@ Reading (Opus):
 - Repo state at pause: unchanged since 2026-11-23 until Stage 3-5 commits were recorded. Commits `42af048` (P1 Stages 3–4) and `16e36b7` (P1 Stage 5, log, handoff) were made after both test suites passed (p1_rl 86, p2_pipeline 46). No GRPO run 2, no smoke run.
 - The temperature decision remained open at this checkpoint.
 
-## 2026-12-16: Correction to the Stage 5 probe reading, status report (Opus)
+## 2026-12-16: Correction to the Stage 5 probe reading, status report
 
 **Correction.** The 2026-11-23 probe reading said near-limit flags keep hard-negative passes rare. The probe's own data does not support that. Both temperatures pooled, SFT 3B, nothing excluded:
 
@@ -554,7 +554,7 @@ Reading (Opus):
 - Restore test from a fresh unpack: 291/291 checksums match, files identical to the originals, the three adapters open, `pytest p1_rl/tests -q` gives 86 passed in the restored copy.
 - Make a new one after GRPO run 2.
 
-## 2026-12-16: Outside review (Astra), new run 2 rule, temperature decided (Opus)
+## 2026-12-16: Outside review, new run 2 rule, temperature decided
 
 External review of the status report flagged methodological items (family-clustered bootstrap intervals, temperature rule update, and completion of both projects); all items were adopted for Stage 6.
 
@@ -594,7 +594,7 @@ Not adopted now: paired one-feature variants of the hard items, and a continued-
 
 Tools: `ranking_check.py`, `watch_run.py` (stop limits; on run 1's rollouts it stops at step 40), `family_interval.py`. Tests: `pytest p1_rl/tests -q` gives 103 passed.
 
-## 2026-12-16: P2 Stage 4, failure injection (Opus)
+## 2026-12-16: P2 Stage 4, failure injection
 
 Tests: `p2_pipeline/tests/test_failure_injection.py`, written before any fix. Real containers running the agent's test modes; no model.
 
@@ -621,16 +621,16 @@ Tests: `p2_pipeline/tests/test_failure_injection.py`, written before any fix. Re
 - **Run 2:** `tmux` session `grpo2`, `bash p1_rl/run_grpo_v2.sh`, config `grpo_v2.yaml`, 510 steps. `guard_grpo_v2.sh` runs beside it and interrupts training if a limit in RUN2_PLAN.md section 3 is hit.
 - Concurrent workloads shared the host machine during this run (CPU and memory, not the GPU), so it may run slower than run 1.
 
-## 2026-12-16: P2 Stage 5, the exporter, and the Stage 6 scripts (Sonnet, reviewed by Opus)
+## 2026-12-16: P2 Stage 5, the exporter, and the Stage 6 scripts (reviewed)
 
-Contract: `p2_pipeline/EXPORT_SPEC.md` (Opus). Files: `export.py`, `train_on_export.py`, `scale_run.py`, `p1_repriced.py`, and tests.
+Contract: `p2_pipeline/EXPORT_SPEC.md`. Files: `export.py`, `train_on_export.py`, `scale_run.py`, `p1_repriced.py`, and tests.
 
 - **Reads the ledger only.** The exporter follows two pointers per episode, the answer and the prompt, and checks each against the ledger's hash. A bad pointer aborts the export and leaves no file. It never lists a directory.
 - **Nothing disappears.** `episodes.jsonl` plus `not_exported.jsonl` always equals the batch. Infrastructure failures and unscored episodes are listed with their cause. The report puts the rate over all episodes beside the rate over graded ones.
 - **Splits.** `p1_episodes.load_items` now also loads `train` and `train_hardneg`; held-out is still refused before any file is opened. `train_on_export.py` refuses anything but a `train` export, so nothing trains on dev.
 - `bundle.json` bytes are unchanged (a test pins one hash), so episode identity is unchanged. `truth.json`, which the container never sees, gained the slice tags.
 
-Review (Opus):
+Review:
 - Read every script. Ran the full suite: `pytest p2_pipeline/tests -q` gives 148 passed, 0 containers left.
 - Nine deliberate bugs, one at a time, each caught by a test: answer hash, prompt hash or split not checked; agent failures dropped; failures hidden from the denominator; a grader error's cause lost; test jobs reported as real; training on an edited export; a changed plan resuming an old batch.
 - Fixed: six files had Windows line endings.
@@ -655,7 +655,7 @@ Review (Opus):
 - **Prediction:** on dev, date traps improve, pending items fail on the revision, old-by-date items get worse late in training, and the last checkpoints score below the best earlier one.
 - **No change of plan:** RUN2_PLAN.md section 4 scores the final adapter on held-out, once. An earlier checkpoint is not swapped in.
 
-## 2026-12-16: P1 Stage 6, run 2 scored: inconclusive against SFT (Opus)
+## 2026-12-16: P1 Stage 6, run 2 scored: inconclusive against SFT
 
 - **Scoring:** 11 dev checkpoints, then held-out once on the final adapter. `grpo2_eval.exit` 0.
 - **Held-out:** 91/300 against SFT's 71/300. Paired: 39 both pass, 52 gained, 32 lost, 177 both fail. Family interval 0.0 to +13.3 points. Correct flags 325/373, violations caught 325/525, pass^4 89/300.
@@ -668,7 +668,7 @@ Review (Opus):
 - **Reports:** `p1_rl/reports/stage6_grpo2.md`, `stage7_failure_families.md` (the brief's one-page write-up), `stage6_grpo2_sample.json`.
 - **Next change, if Project 1 continues:** SFT demonstrations that write out every comparison, reward v2 unchanged, with a stop limit on the right revision per case type.
 
-## 2026-12-16: P2 Stage 6, scale run, speed test and export check (Opus)
+## 2026-12-16: P2 Stage 6, scale run, speed test and export check
 
 - **Commands:** `serve_model.sh Qwen/Qwen2.5-3B-Instruct --lora sft=... --no-prefix-cache`; `scale_run.py bench` twice (second with `--workdir p2_pipeline/runs/stage6/repeat`); `scale_run.py scale`; `train_on_export.py p2_pipeline/runs/stage6/bench/export_c4 --steps 5`. All exit 0.
 - **Scale:** 200 episodes, 200 attempts, 0 lost, 0 infrastructure failures, 374 s at concurrency 4. Untouched model 14/100, SFT 25/100. The two grader versions agree on 200/200.
