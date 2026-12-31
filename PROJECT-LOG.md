@@ -554,9 +554,9 @@ Reading:
 - Restore test from a fresh unpack: 291/291 checksums match, files identical to the originals, the three adapters open, `pytest p1_rl/tests -q` gives 86 passed in the restored copy.
 - Make a new one after GRPO run 2.
 
-## 2026-12-16: Outside review, new run 2 rule, temperature decided
+## 2026-12-16: Separate review pass, new run 2 rule, temperature decided
 
-External review of the status report flagged methodological items (family-clustered bootstrap intervals, temperature rule update, and completion of both projects); all items were adopted for Stage 6.
+A separate review pass on the status report flagged methodological items (family-clustered bootstrap intervals, temperature rule update, and completion of both projects); all items were adopted for Stage 6.
 
 **Main point of the review:** hold run 2 until reward v2 is shown to rank answers well within each group of eight. Checked first on the old probe's saved answers, then on fresh prompts under a rule fixed in advance.
 
