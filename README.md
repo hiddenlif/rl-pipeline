@@ -61,7 +61,18 @@ The recovery from the flawed run is clear, at +30.0 points. The gain over SFT is
 
 <sub>One greedy answer per record, except the last row, which uses four sampled answers. No record is excluded. A record passes only if the revision, the clause and every flag are right.</sub>
 
-The larger Qwen2.5-7B-Instruct got the same SFT treatment as a reference point. It went from 19 to 145 passes of 300. RL was run on the 3B model only.
+The larger `Qwen2.5-7B-Instruct` was also trained through the full cycle in `bf16` on Modal `1x H100` GPUs (`Base` -> `SFT` -> `GRPO v1` 80 steps -> `GRPO v2` 120 steps) on the exact same 300 frozen held-out records and unchanged grader:
+
+| 300 held-out records (`Qwen2.5-7B` bf16, Modal H100) | Base | SFT (bf16) | RL run 1 (80 steps, flawed) | RL run 2 (120 steps, repaired) |
+|:--|--:|--:|--:|--:|
+| Records passed (greedy) | 16 (5.3%) | 144 (48.0%) | 48 (16.0%) | **147 (49.0%)** |
+| Flags that were correct | 379/786 (48.2%) | 428/527 (81.2%) | 500/954 (52.4%) | **411/472 (87.1%)** |
+| Violations caught | 379/525 (72.2%) | 428/525 (81.5%) | 500/525 (95.2%) | 411/525 (78.3%) |
+| False flags raised | 407 | 99 | 454 | **61** |
+| Right revision named | 186 (62.0%) | 294 (98.0%) | 285 (95.0%) | 288 (96.0%) |
+| Passed all four repeat tries (`pass^4`) | not run | 128 (42.7%) | 42 (14.0%) | **142 (47.3%)** |
+
+Scaling from 3B to 7B answered two open questions directly: (1) **Scaling to 7B did not stop reward hacking.** In just 80 steps under the unpenalized `v1` reward, 7B collapsed by `-32.00 pp` (95% family-cluster CI `-39.0` to `-24.67`, all 12 of 12 families down) while false flags jumped 4.6x (99 to 454) and recall climbed to 95.2%. (2) **Repaired GRPO `v2` at 7B eliminated the 3B date-shortcut failure and sharpened consistency.** `7B GRPO v2` recovered `+33.00 pp` over `v1` (CI `+24.67` to `+40.67`, 12/12 families up), kept `100.0%` revision accuracy on `pending_old` (30/30) and `date_trap` (60/60) without collapsing into the 3B "always pick newer revision" shortcut, cut false flags by 38% below SFT (99 to 61, precision 81.2% to 87.1%), and lifted `pass^4` consistency from 128 to 142 of 300. As on 3B, greedy exact-pass difference over 7B SFT (`+1.00 pp`, CI `-3.33` to `+5.67`) is statistically flat and reported honestly as inconclusive on single-pass accuracy. (The local NF4 reference SFT scored 19 -> 145 of 300, matching bf16 SFT's 16 -> 144 within one record.)
 
 ### How sure are we
 

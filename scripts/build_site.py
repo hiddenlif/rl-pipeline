@@ -609,6 +609,10 @@ def main() -> None:
         ("heldout_3b_grpo2", "Qwen2.5-3B RL Run 2 (repaired reward)"),
         ("heldout_7b_base_nf4", "Qwen2.5-7B Base (NF4 reference)"),
         ("heldout_7b_sft_nf4", "Qwen2.5-7B SFT (NF4 reference)"),
+        ("heldout_7b_base_bf16", "Qwen2.5-7B Base (Modal H100 bf16)"),
+        ("heldout_7b_sft_bf16", "Qwen2.5-7B SFT (Modal H100 bf16)"),
+        ("heldout_7b_grpo1_bf16", "Qwen2.5-7B RL Run 1 (80 steps, flawed reward)"),
+        ("heldout_7b_grpo2_bf16", "Qwen2.5-7B RL Run 2 (120 steps, repaired reward)"),
     ]
     heldout = []
     for key, label in specs:
@@ -619,7 +623,7 @@ def main() -> None:
                 "key": key,
                 "label": label,
                 "greedy": obj["greedy"],
-                "sampled": obj.get("sampled", {}),
+                "sampled": obj.get("sampled") or {},
                 "by_case_type": obj["by_case_type"],
             })
 
